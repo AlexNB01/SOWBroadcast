@@ -12,7 +12,8 @@ public sealed record CheckResult(CheckLevel Level, string Title, string Detail);
 /// <param name="ExpectedScenes">The scene names the program's scene collection has.</param>
 /// <param name="OverlayPages">The overlay pages (<c>scoreboard.html</c>...) a browser source may point at.</param>
 /// <param name="ReplayFolder">The folder the replay watcher looks in.</param>
-public sealed record ChecklistInput(string? BaseUrl, IReadOnlyList<string> ExpectedScenes, IReadOnlyCollection<string> OverlayPages, string ReplayFolder);
+public sealed record ChecklistInput(string? BaseUrl, IReadOnlyList<string> ExpectedScenes, IReadOnlyCollection<string> OverlayPages, string ReplayFolder,
+    Func<SowBroadcast.Core.Overwatch.BroadcastMarginCheck>? Overwatch = null);
 
 /// <summary>
 /// What the program does with OBS (EHD-6): follows the scenes, switches scene, starts/stops the replay buffer and saves a replay,
@@ -159,6 +160,7 @@ public sealed class ObsController : IAsyncDisposable
         if (!IsConnected)
         {
             results.Add(new CheckResult(CheckLevel.Problem, "OBS", "Not connected to OBS."));
+            AddOverwatch(results, input);
             return results;
         }
         results.Add(new CheckResult(CheckLevel.Ok, "OBS", $"Connected to OBS Studio {ObsVersion}."));
@@ -178,7 +180,22 @@ public sealed class ObsController : IAsyncDisposable
 
         if (IsStreaming) results.Add(new CheckResult(CheckLevel.Ok, "Stream", "OBS is streaming."));
         else results.Add(new CheckResult(CheckLevel.Warning, "Stream", "OBS is not streaming yet."));
+        AddOverwatch(results, input);
         return results;
+    }
+
+    // Overwatch's own HUD must leave room for the In Game scoreboard (BroadcastMarginTop = 1). Not shown when the game is not on this computer.
+    private static void AddOverwatch(List<CheckResult> results, ChecklistInput input)
+    {
+        if (input.Overwatch?.Invoke() is not { } check) return;
+        var level = check.Status switch
+        {
+            SowBroadcast.Core.Overwatch.BroadcastMarginStatus.Ok => CheckLevel.Ok,
+            SowBroadcast.Core.Overwatch.BroadcastMarginStatus.NoFile => (CheckLevel?)null,
+            SowBroadcast.Core.Overwatch.BroadcastMarginStatus.Unreadable => CheckLevel.Warning,
+            _ => CheckLevel.Problem,
+        };
+        if (level is { } l) results.Add(new CheckResult(l, "Overwatch settings", check.Message.Replace('\n', ' ')));
     }
 
     private async Task<CheckResult> CheckBrowserSourcesAsync(ChecklistInput input, CancellationToken cancellation)

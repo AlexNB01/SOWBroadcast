@@ -102,6 +102,12 @@ public partial class MainWindow : Window, IFileDialogs, IImagePicker, IMessages,
             if (SowBroadcast.Core.Diagnostics.CrashReports.TakePending(AppLog.Folder) is { } crash)
                 await ShowInfoAsync("The program closed unexpectedly last time",
                     $"A report was saved:\n{crash}\n\nYour match was saved as far as the autosave goes. Send the report to whoever looks after the program (Help > Open log folder).");
+            var overwatch = SowBroadcast.Core.Overwatch.OverwatchSettingsCheck.Check();
+            if (overwatch.NeedsAttention)
+            {
+                Serilog.Log.Warning("Overwatch settings: {Status}", overwatch.Status);
+                await ShowInfoAsync("Overwatch settings", overwatch.Message);
+            }
             if (_appSettings.CheckForUpdatesAtStartup) _ = CheckForUpdatesQuietlyAsync();
             if (_services.StartupError is { } error)
                 await ShowErrorAsync("Overlay server could not start",
@@ -330,7 +336,8 @@ public partial class MainWindow : Window, IFileDialogs, IImagePicker, IMessages,
             var pages = Directory.Exists(Path.Combine(AppPaths.ContentRoot, "HTML"))
                 ? Directory.GetFiles(Path.Combine(AppPaths.ContentRoot, "HTML"), "*.html").Select(Path.GetFileName).Where(n => n is not null).Select(n => n!).ToArray()
                 : Array.Empty<string>();
-            return new ChecklistInput(_services.Publisher.BaseUrl, SowBroadcast.Core.Obs.ObsSceneCollection.SceneNames(), pages, replayFolder);
+            return new ChecklistInput(_services.Publisher.BaseUrl, SowBroadcast.Core.Obs.ObsSceneCollection.SceneNames(), pages, replayFolder,
+                () => SowBroadcast.Core.Overwatch.OverwatchSettingsCheck.Check());
         }
 
         var obs = new ObsViewModel(_obsController, SowBroadcast.Core.Obs.ObsSettings.Load(AppPaths.ObsSettingsPath), AppPaths.ObsSettingsPath, new DpapiProtector(),
