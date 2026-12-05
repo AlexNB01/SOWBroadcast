@@ -329,7 +329,7 @@ public sealed partial class LinkViewModel : ObservableObject
     }
 
     private static string Signature(AppState state) =>
-        StateStore.Serialize(state with { General = new GeneralSettings { StatusText = state.General.StatusText, ShortStatusText = state.General.ShortStatusText }, Waiting = new WaitingSettings() });
+        StateStore.Serialize(state with { General = new GeneralSettings { StatusText = state.General.StatusText, ShortStatusText = state.General.ShortStatusText, MapsCount = state.General.MapsCount, FirstTo = state.General.FirstTo }, Waiting = new WaitingSettings() });
 
     // ---- match list --------------------------------------------------------------------------------------
 

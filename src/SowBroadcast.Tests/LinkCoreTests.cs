@@ -539,14 +539,56 @@ public sealed class MatchLinkMapperTests
                 new LiveMap(2, "Atlantis", null, null, false, Array.Empty<LiveBan>(), "current", null),
             },
         };
+        // The operator set the format bar lower than the series after the link had set it: kept, with a warning.
         var state = Blank() with { General = Blank().General with { MapsCount = 1 } };
+        var received = new Dictionary<string, string> { ["general.maps_count"] = "2" };
 
-        var result = MatchLinkMapper.Apply(state, snap with { Live = live }, "m1", OptionsWithAliases(), NoHistory);
+        var result = MatchLinkMapper.Apply(state, snap with { Live = live }, "m1", OptionsWithAliases(), received);
 
         Assert.Equal("King S Row", result.State.Maps[0].Map);        // found by an alias of the manifest
         Assert.Equal("Atlantis", result.State.Maps[1].Map);          // not silently dropped
         Assert.Contains(result.Warnings, w => w.Contains("Atlantis"));
         Assert.Contains(result.Warnings, w => w.Contains("2 maps") && w.Contains("shows 1"));
+    }
+
+    [Fact]
+    public void The_format_bar_follows_the_length_of_the_series()
+    {
+        var snap = LinkFixtures.Snapshot() with { Live = null };   // m1 is best of 2 in the fixture
+        var state = Blank() with { General = Blank().General with { MapsCount = 7, FirstTo = 7 } };
+
+        var result = MatchLinkMapper.Apply(state, snap, "m1", Options(), NoHistory).State;
+
+        Assert.Equal((2, 2), (result.General.MapsCount, result.General.FirstTo));
+    }
+
+    [Fact]
+    public void A_map_count_set_by_hand_stays_until_the_series_length_changes()
+    {
+        var snap = LinkFixtures.Snapshot() with { Live = null };
+        var first = MatchLinkMapper.Apply(Blank(), snap, "m1", Options(), NoHistory);
+        var corrected = first.State with { General = first.State.General with { MapsCount = 5 } };
+
+        var again = MatchLinkMapper.Apply(corrected, snap, "m1", Options(), first.Received);
+        Assert.Equal(5, again.State.General.MapsCount);
+
+        var longer = snap with { Matches = snap.Matches.Select(m => m.Id == "m1" ? m with { BestOf = 3 } : m).ToArray() };
+        Assert.Equal(3, MatchLinkMapper.Apply(again.State, longer, "m1", Options(), again.Received).State.General.MapsCount);
+    }
+
+    [Fact]
+    public void The_series_length_comes_from_the_draft_without_a_best_of_and_grows_with_draws()
+    {
+        var snap = LinkFixtures.Snapshot();
+        var noBestOf = snap with { Matches = snap.Matches.Select(m => m.Id == "m1" ? m with { BestOf = null } : m).ToArray() };
+        var map = (int order) => new LiveMap(order, "Busan", null, null, false, Array.Empty<LiveBan>(), "decided", new LiveResult("draw", 1, 1));
+
+        // "First to 2" in the draft room: best of 3
+        Assert.Equal(3, MatchLinkMapper.SeriesMapCount(noBestOf.MatchById("m1")!, snap.Live! with { MapCount = 2, Maps = Array.Empty<LiveMap>() }));
+        // Two draws in a best of 2 have made four maps
+        Assert.Equal(4, MatchLinkMapper.SeriesMapCount(snap.MatchById("m1")!, snap.Live! with { Maps = new[] { map(1), map(2), map(3), map(4) } }));
+        // No length at all: the format bar is left alone
+        Assert.Null(MatchLinkMapper.SeriesMapCount(noBestOf.MatchById("m1")!, null));
     }
 
     [Fact]

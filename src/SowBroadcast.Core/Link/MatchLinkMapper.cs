@@ -137,8 +137,6 @@ public static class MatchLinkMapper
             Put(PanelOf("team1"), t => Changed($"{PanelOf("team1")}.score", live.Score1.ToString(), out _) ? t with { Score = live.Score1 } : t);
             Put(PanelOf("team2"), t => Changed($"{PanelOf("team2")}.score", live.Score2.ToString(), out _) ? t with { Score = live.Score2 } : t);
 
-            if (live.Maps.Count > state.General.MapsCount)
-                warnings.Add($"The series has {live.Maps.Count} maps but the format bar shows {state.General.MapsCount}.");
 
             foreach (var lm in live.Maps)
             {
@@ -178,6 +176,13 @@ public static class MatchLinkMapper
 
         // The status line (tournament, stage, group, round, series length) the operator would otherwise type.
         var general = state.General;
+
+        // The format bar's map count follows the length of the series (BO3 -> 3 map cards, so the overlays show as many), like any
+        // linked field: written only when it changes on SOWDraft's side, so a count the operator set by hand stays.
+        if (SeriesMapCount(match, snapshot.Live) is { } count && Changed("general.maps_count", count.ToString(), out _))
+            general = general with { MapsCount = count, FirstTo = count };
+        if (snapshot.Live is { } played && played.Maps.Count > general.MapsCount)
+            warnings.Add($"The series has {played.Maps.Count} maps but the format bar shows {general.MapsCount}.");
         if (!string.IsNullOrWhiteSpace(match.StatusText) && Changed("general.status", match.StatusText, out _))
             general = general with { StatusText = match.StatusText };
         // The short line is just the tournament's name.
@@ -186,6 +191,17 @@ public static class MatchLinkMapper
 
         var result2 = StateDerivations.Apply(state with { Team1 = team1, Team2 = team2, Maps = maps, General = general });
         return new LinkApplyResult(result2, rec, warnings, logos.Distinct().ToArray());
+    }
+
+    /// <summary>
+    /// How many map cards the series needs: its best-of (the match's, else twice the draft's "first to" minus one), and more when
+    /// draws have added maps; between 1 and 7. Null when SOWDraft gives no length.
+    /// </summary>
+    public static int? SeriesMapCount(LinkMatch match, LiveState? live)
+    {
+        var bestOf = match.BestOf is > 0 ? match.BestOf.Value : live is { MapCount: > 0 } ? live.MapCount * 2 - 1 : 0;
+        if (bestOf <= 0) return null;
+        return Math.Clamp(Math.Max(bestOf, live?.Maps.Count ?? 0), 1, 7);
     }
 
     /// <summary>The scores of a finished map: as given; else a win counts 1–0; a draw without scores 0–0.</summary>

@@ -7,18 +7,24 @@
 <meta http-equiv="Expires" content="0"/>
 <title>Duo Single Cam</title>
 <style>
-  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Bold.ttf") format('TrueType');font-weight:bold}
-  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Regular.ttf") format('TrueType');font-weight:normal}
+  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-Bold.ttf") format('truetype');font-weight:700}
+  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-ExtraBold.ttf") format('truetype');font-weight:800}
+  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-Regular.ttf") format('truetype');font-weight:400}
+  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-SemiBold.ttf") format('truetype');font-weight:600 800}
+  @font-face{font-family:'Russo One';src:url("fonts/RussoOne/RussoOne-Regular.ttf") format('truetype')}
   @font-face{font-family:'FontAwesome';src:url("fonts/Font Awesome/Font Awesome 5 Brands-Regular-400.otf") format('OpenType')}
 
   html,body{
     margin:0;padding:0;width:1920px;height:1080px;background:rgba(0,0,0,0);overflow:hidden;
-    font-family:'Rajdhani',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
-    font-weight:800;text-transform:uppercase;
+    font-family:var(--body); color:#fff;
     -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
   }
 
   :root{
+    --sow-night:#001445; --sow-shadow:#0f356b; --sow-blade:#23c5d7; --sow-frost:#a9b8cc;
+    --heading:'Saira Semi Condensed','Arial Narrow',Arial,sans-serif;
+    --body:'Inter',Arial,sans-serif;
+    --num:'Russo One','Saira Semi Condensed',Arial,sans-serif;
     --primary:#0f1114;
     --secondary:#ffffff;
     --tertiary:#3a3a90; 
@@ -38,54 +44,39 @@
     --caster-h:120px;
   }
 
-.scoreboardwrapper{
-  position:absolute; left:0; top:40px; width:1920px; height:calc(var(--sb-h) + 10px);
-  display:flex; align-items:center; justify-content:center; pointer-events:none;
-}
-
-.scorebar{
-  width:var(--sb-w); height:var(--sb-h);
-  background:var(--primary); color:var(--tertiary);
-  border-radius:var(--radius); box-shadow:var(--shadow);
-  position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
-  align-items:center;padding:0 16px;
-}
-.scorebar::before, .scorebar::after{
-  content:""; position:absolute; top:0; bottom:0; width:8px;
-}
-.scorebar::before{ left:0;  background:var(--t1); border-radius:var(--radius) 0 0 var(--radius); }
-.scorebar::after { right:0; background:var(--t2); border-radius:0 var(--radius) var(--radius) 0; }
-
-.team{
-  height:100%; display:flex; align-items:center; gap:16px;
-  background:transparent; border:0; box-shadow:none;
-}
-.team2{ flex-direction:row-reverse; }
-.team2 .teamname{ text-align:center; }
-
-.teamlogo{
-  width:90px; height:90%; border-radius:var(--radius-sm);
-  background-size:contain; background-position:center; background-repeat:no-repeat;
-  background-color:transparent;
-}
-
-.teamname{
-  flex:1 1 auto; font-weight:900; font-size:68px; letter-spacing:.5px;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--secondary); text-align:center;
-}
-
-.scorebox{
-  flex:0 0 105px; height:100%;
-  display:flex; align-items:center; justify-content:center;
-  background:var(--quaternary);
-}
-.teamscore{ font-size:68px; font-weight:900; line-height:1; color:#ffffff;}
-
-.vs{
-  height:100%; display:flex; align-items:center; justify-content:center;
-  padding:0 30px; background:var(--tertiary); color:var(--primary);
-  font-size:68px; font-weight:900;
-}
+  /* Top bar: the tournament page's match card (.mc-card) as a floating bar, each team's half tinted with its colour */
+  .scoreboardwrapper{
+    position:absolute; left:0; top:40px; width:1920px; height:calc(var(--sb-h) + 10px);
+    display:flex; align-items:center; justify-content:center; pointer-events:none;
+  }
+  .scorebar{
+    position:relative; overflow:hidden; box-sizing:border-box;
+    width:var(--sb-w); height:var(--sb-h); padding:0 32px; border-radius:8px;
+    display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:28px;
+    background:var(--sow-shadow);
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  /* Teräsyaani bottom edge, drawn over the team tints so it keeps its colour */
+  .scorebar::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--sow-blade); z-index:2; }
+  .team-tint{ position:absolute; top:0; bottom:0; width:55%; opacity:.6; pointer-events:none; }
+  .team-tint.left { left:0;  background:linear-gradient(90deg, var(--t1) 0%, transparent 100%); }
+  .team-tint.right{ right:0; background:linear-gradient(270deg, var(--t2) 0%, transparent 100%); }
+  .team{ position:relative; z-index:1; height:100%; min-width:0; display:flex; align-items:center; gap:22px; }
+  .team2{ flex-direction:row-reverse; }
+  .teamlogo{ flex-shrink:0; width:76px; height:76px; background:center/contain no-repeat; filter:drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
+  .teamname{
+    flex:1 1 auto; min-width:0;
+    font-family:var(--heading); font-weight:800; font-size:58px; line-height:1;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    text-shadow:0 2px 8px rgba(0,0,0,.55);
+  }
+  .team2 .teamname{ text-align:right; }
+  .center{ position:relative; z-index:1; min-width:180px; display:flex; align-items:center; justify-content:center; }
+  .center-score{ display:none; align-items:center; gap:16px; font-family:var(--num); font-size:64px; line-height:1; font-variant-numeric:tabular-nums; }
+  .center-score .dash{ font-size:38px; color:var(--sow-frost); opacity:.6; }
+  .center.has-score .center-score{ display:flex; }
+  .center.has-score .vs{ display:none; }
+  .vs{ font-family:var(--num); font-size:44px; color:var(--sow-frost); }
 
 .wrapper{
   position:absolute; left:0; bottom:0; width:1920px; height:125px;
@@ -99,12 +90,10 @@
 }
 .staffiso{
   width:100%; height:100%;
-  background:var(--primary);
-  border-left:8px solid var(--tertiary);
-  border-right:8px solid var(--tertiary);
-  border-radius:12px;
+  background:var(--sow-night);
+  border-radius:6px;
   display:flex; align-items:center; justify-content:center;
-  box-shadow:0 8px 22px rgba(0,0,0,.25);
+  box-shadow:inset 0 -4px 0 var(--sow-blade), 0 8px 22px rgba(0,0,0,.3);
 }
 
 .staff{
@@ -114,15 +103,9 @@
   gap:16px; padding:0 18px;
 }
 
-.staffname{
-  font-size:40px; letter-spacing:.6px; color:var(--secondary);
-}
+.staffname{ font-family:var(--heading); font-weight:800; font-size:40px; line-height:1; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
-.twitter{
-  font-size:26px; color:var(--secondary); text-transform:none; letter-spacing:.3px;
-  padding:6px 10px; border-radius:8px;
-  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10);
-}
+.twitter{ font-size:24px; font-weight:600; color:var(--sow-frost); padding:4px 10px; border-radius:4px; background:rgba(255,255,255,.06); }
 .twitter:before{
   font-family:'FontAwesome'; content:"\f099"; margin-right:8px; opacity:.9;
 }
@@ -148,23 +131,24 @@ body.leaving       .scoreboardwrapper { transform: translateY(-40px); opacity: 0
 
 </head>
 <body>
-<div class="scoreboardwrapper">
-  <div class="scorebar">
-    <div class="team team1">
-      <div class="teamlogo" id="t1logo"></div>
-      <div class="teamname" id="t1name">TEAM 1</div>
-      <div class="scorebox" id="t1scorebox"><span class="teamscore" id="t1score">0</span></div>
-    </div>
-
-    <div class="vs">VS</div>
-
-    <div class="team team2">
-      <div class="teamlogo" id="t2logo"></div>
-      <div class="teamname" id="t2name">TEAM 2</div>
-      <div class="scorebox" id="t2scorebox"><span class="teamscore" id="t2score">0</span></div>
+  <div class="scoreboardwrapper">
+    <div class="scorebar">
+      <div class="team-tint left"></div>
+      <div class="team-tint right"></div>
+      <div class="team team1">
+        <div class="teamlogo" id="t1logo"></div>
+        <div class="teamname" id="t1name">Team 1</div>
+      </div>
+      <div class="center" id="center">
+        <div class="center-score"><span id="t1score">0</span><span class="dash">–</span><span id="t2score">0</span></div>
+        <div class="vs">vs</div>
+      </div>
+      <div class="team team2">
+        <div class="teamlogo" id="t2logo"></div>
+        <div class="teamname" id="t2name">Team 2</div>
+      </div>
     </div>
   </div>
-</div>
   <div class="wrapper">
     <div class="row">
       <div class="camerabox">
@@ -196,13 +180,10 @@ body.leaving       .scoreboardwrapper { transform: translateY(-40px); opacity: 0
   // Shrinks a single-line, no-wrap team name's font size until it fits its
   // reserved space instead of getting clipped by the ellipsis - must run
   // after the text is set, since it measures the real laid-out width.
-  async function fitTeamName(el, maxSize=68, minSize=30){
+  async function fitTeamName(el, maxSize=58, minSize=28){
     if (document.fonts) {
       try {
-        await Promise.all([
-          document.fonts.load(`900 ${maxSize}px Rajdhani`),
-          document.fonts.load(`700 ${maxSize}px Rajdhani`),
-        ]);
+        await document.fonts.load(`800 ${maxSize}px "Saira Semi Condensed"`);
         await document.fonts.ready;
       } catch {}
     }
@@ -214,21 +195,11 @@ body.leaving       .scoreboardwrapper { transform: translateY(-40px); opacity: 0
     }
   }
 
-  async function applyColors(){
-    const kv={};
-    (await read(GENERAL+"/colors.txt")).split(/\r?\n/).forEach(l=>{
-      const m=l.match(/^\s*([^=#]+)\s*=\s*(.+?)\s*$/); if(m) kv[m[1].trim()]=m[2].trim();
-    });
-    const p=hex(kv.primary)||"#0f1114", s=hex(kv.secondary)||"#ffffff", t=hex(kv.tertiary)||"#3a3a90", q=hex(kv.quaternary)||"#2f3a43";
-    document.documentElement.style.setProperty("--primary",p);
-    document.documentElement.style.setProperty("--secondary",s);
-    document.documentElement.style.setProperty("--tertiary",t);
-    document.documentElement.style.setProperty("--quaternary",q);
-  }
+
 
   async function upT1(){
     const t1name=document.getElementById("t1name");
-    t1name.textContent=((await read(MATCH+"/T1Name.txt")).trim()||"TEAM 1").toUpperCase();
+    t1name.textContent=(await read(MATCH+"/T1Name.txt")).trim()||"Team 1";
     await fitTeamName(t1name);
     document.getElementById("t1score").textContent=(await read(MATCH+"/T1Score.txt")).trim()||"0";
     const c = hex((await read(MATCH+"/T1Color.txt")).trim()) || "#27AAE1";
@@ -238,7 +209,7 @@ body.leaving       .scoreboardwrapper { transform: translateY(-40px); opacity: 0
   }
   async function upT2(){
     const t2name=document.getElementById("t2name");
-    t2name.textContent=((await read(MATCH+"/T2Name.txt")).trim()||"TEAM 2").toUpperCase();
+    t2name.textContent=(await read(MATCH+"/T2Name.txt")).trim()||"Team 2";
     await fitTeamName(t2name);
     document.getElementById("t2score").textContent=(await read(MATCH+"/T2Score.txt")).trim()||"0";
     const c = hex((await read(MATCH+"/T2Color.txt")).trim()) || "#C80013";
@@ -246,13 +217,13 @@ body.leaving       .scoreboardwrapper { transform: translateY(-40px); opacity: 0
     if(await ok(MATCH+"/T2Logo.png")) setBg(document.getElementById("t2logo"), MATCH+"/T2Logo.png");
     else document.getElementById("t2logo").style.backgroundImage="none";
   }
+  // The score once a map has been played; before that "vs"
   function toggleScoreBoxes(){
-    const a=(document.getElementById("t1score").textContent||"0").trim();
-    const b=(document.getElementById("t2score").textContent||"0").trim();
-    const show= (parseInt(a,10)||0)!==0 || (parseInt(b,10)||0)!==0;
-    document.getElementById("t1scorebox").style.display=show?"flex":"none";
-    document.getElementById("t2scorebox").style.display=show?"flex":"none";
+    const a=parseInt((document.getElementById("t1score").textContent||"0").trim(),10)||0;
+    const b=parseInt((document.getElementById("t2score").textContent||"0").trim(),10)||0;
+    document.getElementById("center").classList.toggle("has-score", a!==0 || b!==0);
   }
+
 
   function parseHandle(line){
     const n=(line||"").trim();
@@ -263,8 +234,8 @@ body.leaving       .scoreboardwrapper { transform: translateY(-40px); opacity: 0
   async function upCasters(){
     const c1=parseHandle(await read(GENERAL+"/caster1.txt"));
     const c2=parseHandle(await read(GENERAL+"/caster2.txt"));
-    document.getElementById("caster1name").textContent=c1.name.toUpperCase();
-    document.getElementById("caster2name").textContent=c2.name.toUpperCase();
+    document.getElementById("caster1name").textContent=c1.name;
+    document.getElementById("caster2name").textContent=c2.name;
     document.getElementById("caster1tw").textContent=c1.handle; document.getElementById("caster1tw").style.display=c1.handle?"inline-block":"none";
     document.getElementById("caster2tw").textContent=c2.handle; document.getElementById("caster2tw").style.display=c2.handle?"inline-block":"none";
   }
@@ -290,7 +261,6 @@ body.leaving       .scoreboardwrapper { transform: translateY(-40px); opacity: 0
 	}
 
   async function renderAll(){
-    await applyColors();
     await Promise.all([upT1(), upT2(), upCasters(), upFooter()]);
     toggleScoreBoxes();
   }
@@ -301,7 +271,6 @@ body.leaving       .scoreboardwrapper { transform: translateY(-40px); opacity: 0
       es.onmessage=async ev=>{
         try{
           const d=JSON.parse(ev.data||"{}"); const ch=Array.isArray(d.changed)?d.changed:[];
-          if(ch.some(k=>k==="general.colors")) await applyColors();
           if(ch.some(k=>k.startsWith("t1."))) await upT1();
           if(ch.some(k=>k.startsWith("t2."))) await upT2();
           if(ch.some(k=>k.startsWith("general."))) await Promise.all([upCasters(), upFooter()]);

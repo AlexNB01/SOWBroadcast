@@ -6,34 +6,38 @@
 <meta http-equiv="Pragma" content="no-cache"/>
 <meta http-equiv="Expires" content="0"/>
 <title>Team Lineup</title>
+<!-- Tournament page style: the header like the match card bar on the other scenes (team colour fading toward the
+     middle, Teräsyaani bottom edge), #0f356b player cards with a night-blue name plate under a Teräsyaani line. -->
 <style>
-  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Bold.ttf") format('TrueType');font-weight:bold}
-  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Regular.ttf") format('TrueType');font-weight:normal}
+  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-Bold.ttf") format('truetype');font-weight:700}
+  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-ExtraBold.ttf") format('truetype');font-weight:800}
+  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-Regular.ttf") format('truetype');font-weight:400}
+  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-SemiBold.ttf") format('truetype');font-weight:600 800}
 
   html,body{margin:0;padding:0;width:1920px;height:1080px;background:rgba(0,0,0,0);overflow:hidden;
-            font-family:'Rajdhani',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+            font-family:'Inter',Arial,sans-serif; -webkit-font-smoothing:antialiased}
 
   :root{
-    --primary:#0f1114;
-    --text:#ffffff;
-    --muted:#00000;
+    --sow-night:#001445; --sow-shadow:#0f356b; --sow-blade:#23c5d7; --sow-frost:#a9b8cc;
+    --heading:'Saira Semi Condensed','Arial Narrow',Arial,sans-serif;
     --tcolor:#27AAE1;
-    --card:#141a20;
-    --radius:12px;
   }
 
-  .wrap{position:relative; width:1920px; height:1080px; color:var(--text)}
+  .wrap{position:relative; width:1920px; height:1080px; color:#fff}
 
   .header{
-    position:absolute; top:24px; left:64px; right:64px; height:110px;
-    display:flex; align-items:center; gap:18px;
-    background:var(--primary); border-left:10px solid var(--tcolor);
-    border-radius:var(--radius); box-shadow:0 10px 26px rgba(0,0,0,.28); padding:0 22px;
+    position:absolute; top:24px; left:64px; right:64px; height:110px; overflow:hidden; box-sizing:border-box;
+    display:flex; align-items:center; gap:22px; padding:0 28px;
+    background:var(--sow-shadow); border-radius:8px; box-shadow:0 10px 26px rgba(0,0,0,.3);
   }
-  .hdr-logo{width:92px; height:92px; border-radius:10px;
-            background-size:contain; background-position:center; background-repeat:no-repeat}
-  .hdr-name{font-size:56px; font-weight:900; text-transform:uppercase; letter-spacing:.5px;
-            white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .header::before{ content:""; position:absolute; top:0; bottom:0; left:0; width:60%; opacity:.6; pointer-events:none;
+    background:linear-gradient(90deg, var(--tcolor) 0%, transparent 100%); }
+  .header::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--sow-blade); }
+  .hdr-logo{position:relative; width:84px; height:84px; flex-shrink:0;
+            background-size:contain; background-position:center; background-repeat:no-repeat;
+            filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+  .hdr-name{position:relative; font-family:var(--heading); font-size:60px; font-weight:800; line-height:1;
+            white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 2px 8px rgba(0,0,0,.55)}
 
   /* ==== Lineup: vertical player cards, full-body hero art ==== */
   .lineup{
@@ -43,15 +47,16 @@
   .player-card{
     flex:1 1 0; min-width:0;
     display:flex; flex-direction:column;
-    background:var(--card);
-    border-radius:var(--radius);
+    background:var(--sow-shadow);
+    border-radius:6px;
     overflow:hidden;
-    box-shadow:0 8px 22px rgba(0,0,0,.25);
+    box-shadow:0 8px 22px rgba(0,0,0,.3);
   }
 
+  /* Plain card colour, a little darker toward the bottom (the team's colour is in the header) */
   .photo-wrap{
     flex:1 1 auto; min-height:0; position:relative; overflow:hidden;
-    background:linear-gradient(160deg, var(--tcolor) 0%, rgba(10,11,14,.5) 55%, var(--card) 100%);
+    background:linear-gradient(180deg, #164282 0%, var(--sow-shadow) 55%, #0b2a57 100%);
   }
   .photo-wrap img{
     position:absolute; left:50%; bottom:0; transform:translateX(-50%);
@@ -61,22 +66,22 @@
   }
   .photo-wrap.no-hero{ display:flex; align-items:center; justify-content:center; }
   .photo-wrap.no-hero::after{
-    content:"?"; font-size:110px; font-weight:900; color:rgba(255,255,255,.15);
+    content:"?"; font-family:var(--heading); font-size:110px; font-weight:800; color:rgba(169,184,204,.25);
   }
 
   .accent-line{
-    position:absolute; left:0; right:0; bottom:0; height:4px; z-index:2;
-    background:var(--tcolor);
+    position:absolute; left:0; right:0; bottom:0; height:3px; z-index:2;
+    background:var(--sow-blade);
   }
 
   /* Lives on the name-plate (not the photo) since .photo-wrap needs
      overflow:hidden to crop the hero image, which would clip the badge
      too if it were positioned there instead. */
   .role-badge{
-    position:absolute; left:50%; top:-24px; transform:translateX(-50%);
-    width:50px; height:44px; z-index:3;
-    clip-path:polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0% 50%);
-    background:var(--tcolor);
+    position:absolute; left:50%; top:-25px; transform:translateX(-50%);
+    width:50px; height:50px; z-index:3; box-sizing:border-box;
+    border-radius:50%; border:3px solid var(--sow-blade);
+    background:var(--sow-night);
     display:flex; align-items:center; justify-content:center;
     box-shadow:0 6px 14px rgba(0,0,0,.4);
   }
@@ -87,49 +92,42 @@
 
   .name-plate{
     flex:0 0 auto; position:relative;
-    background:var(--primary); color:var(--text);
-    padding:32px 8px 24px; text-align:center;
+    background:var(--sow-night); color:#fff;
+    padding:34px 10px 24px; text-align:center;
   }
   .p-name{
-    font-size:30px; font-weight:900; text-transform:uppercase; letter-spacing:.3px;
+    font-family:var(--heading); font-size:36px; font-weight:800; line-height:1;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
 
-  /* ==== Subs: compact pill + name list ==== */
+  /* ==== Subs: one pill, a Teräsyaani label and the names ==== */
   .subs{
     position:absolute; left:0; right:0; bottom:56px; display:none;
     align-items:center; justify-content:center;
   }
-  /* One continuous pill in two tones (accent label + dark name list),
-     not a smaller pill nested inside a separate outer box - overflow:hidden
-     lets the box's own border-radius clip both segments into one shape. */
   .subs-box{
     display:flex; align-items:stretch;
-    background:var(--primary);
-    border-radius:var(--radius);
+    background:var(--sow-night);
+    border-radius:6px;
     overflow:hidden;
     box-shadow:0 10px 24px rgba(0,0,0,.35);
   }
   .subs-pill{
-    background:var(--tcolor); color:var(--primary);
-    font-size:22px; font-weight:900; letter-spacing:2px;
+    background:var(--sow-blade); color:var(--sow-night);
+    font-family:var(--heading); font-size:26px; font-weight:800;
     display:flex; align-items:center;
-    padding:14px 26px;
+    padding:12px 24px;
   }
   .subs-names{
-    font-size:24px; font-weight:800; letter-spacing:.5px; color:var(--text);
+    font-family:var(--heading); font-size:28px; font-weight:700; color:#fff;
     display:flex; align-items:center; gap:14px;
-    padding:14px 28px 14px 22px;
+    padding:12px 26px 12px 22px;
   }
-  .subs-sep{ opacity:.4; }
-  /* Tinted via mask (not a hardcoded white filter) so it stays legible
-     against --primary regardless of whether the active color config makes
-     that light or dark - var(--text) is already chosen by the operator to
-     contrast with it, same as the plain text sitting in this same box. */
+  .subs-sep{ color:var(--sow-frost); opacity:.5; }
   .subs-role{
     display:inline-block; width:20px; height:20px;
     margin-left:8px; vertical-align:middle;
-    background-color:var(--text); opacity:.75;
+    background-color:var(--sow-frost);
     -webkit-mask-size:contain; mask-size:contain;
     -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
     -webkit-mask-position:center; mask-position:center;
@@ -147,7 +145,7 @@
 <div class="wrap">
   <div class="header">
     <div class="hdr-logo" id="tlogo"></div>
-    <div class="hdr-name" id="tname">TEAM 1</div>
+    <div class="hdr-name" id="tname">Team 1</div>
   </div>
 
   <div class="lineup" id="starters"></div>
@@ -162,8 +160,10 @@
   // Which team: team.html?side=1 (default) or team.html?side=2
   const SIDE = new URLSearchParams(location.search).get("side") === "2" ? 2 : 1;
   const TEAM = "T" + SIDE;
-  document.documentElement.style.setProperty("--tcolor", SIDE === 2 ? "#C80013" : "#27AAE1");
-  document.getElementById("tname").textContent = "TEAM " + SIDE;
+  // The team colour (the header's tint)
+  function setTeamColour(c){ document.documentElement.style.setProperty("--tcolor", c); }
+  setTeamColour(SIDE === 2 ? "#C80013" : "#27AAE1");
+  document.getElementById("tname").textContent = "Team " + SIDE;
 
   function read(p){ return SOW.read(p); }
   function ok(p){ return SOW.ok(p); }
@@ -195,7 +195,7 @@
 
 	// Same role icon as setRoleIcon(), but applied as a CSS mask on a plain
 	// div (tinted via background-color) instead of an <img src>, so it can
-	// be colored with var(--text) rather than baked-in pixel colors.
+	// be coloured in CSS (Huurre) rather than baked-in pixel colours.
 	async function setRoleMaskIcon(el, raw){
 	  const info=parseRole(raw);
 	  el.title = info.label;
@@ -212,19 +212,17 @@
 	  el.style.maskImage = "none";
 	}
 
+  // Only the team's own colour; the General tab's overlay colours no longer apply
   async function applyColors(){
-    const kv={}; (await read(GENERAL+"/colors.txt")).split(/\r?\n/).forEach(l=>{ const m=l.match(/^\s*([^=#]+)\s*=\s*(.+?)\s*$/); if(m) kv[m[1].trim()]=m[2].trim();});
-    document.documentElement.style.setProperty("--primary", hex(kv.primary,"#0f1114"));
-    document.documentElement.style.setProperty("--text",    hex(kv.secondary,"#ffffff"));
     const tcol=hex(await read(MATCH+"/"+TEAM+"Color.txt"), SIDE === 2 ? "#C80013" : "#27AAE1");
-    document.documentElement.style.setProperty("--tcolor", tcol);
+    setTeamColour(tcol);
   }
 
   function setBg(el,url){ el.style.backgroundImage=`url('${url}?_=${Date.now()}')`; }
 
   async function upTeamHead(){
-    const name=(await read(MATCH+"/"+TEAM+"Name.txt")).trim() || (TEAM==="T1"?"TEAM 1":"TEAM 2");
-    document.getElementById("tname").textContent = name.toUpperCase();
+    const name=(await read(MATCH+"/"+TEAM+"Name.txt")).trim() || (TEAM==="T1"?"Team 1":"Team 2");
+    document.getElementById("tname").textContent = name;
     const logo=MATCH+"/"+TEAM+"Logo.png";
     if(await ok(logo)) setBg(document.getElementById("tlogo"), logo);
     else document.getElementById("tlogo").style.backgroundImage="none";
@@ -278,7 +276,7 @@
 
     const name = document.createElement("div");
     name.className = "p-name";
-    name.textContent = p.name.toUpperCase();
+    name.textContent = p.name;
     plate.append(name);
 
     card.append(photo, plate);
@@ -330,7 +328,7 @@
 
       const pill = document.createElement("div");
       pill.className = "subs-pill";
-      pill.textContent = "SUBS";
+      pill.textContent = "Subs";
       box.appendChild(pill);
 
       const names = document.createElement("div");
@@ -343,7 +341,7 @@
           names.appendChild(sep);
         }
         const n = document.createElement("span");
-        n.textContent = p.name.toUpperCase();
+        n.textContent = p.name;
         const role = document.createElement("div");
         role.className = "subs-role";
         setRoleMaskIcon(role, p.role);
