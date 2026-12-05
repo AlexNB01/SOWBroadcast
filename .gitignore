@@ -60,3 +60,6 @@ TestResults/
 
 # Installer build output (tools/build-installer.ps1).
 /artifacts/
+
+# Brand source files (full font sets, original logos): kept locally, not needed by the program or the installer
+Logos + fonts/
