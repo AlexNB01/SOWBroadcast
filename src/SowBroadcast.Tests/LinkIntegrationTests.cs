@@ -22,6 +22,9 @@ public sealed class LinkIntegrationTests : IAsyncLifetime, IDisposable
     private readonly Recorder _recorder = new();
     private LinkService _service = null!;
     private MainWindowViewModel _vm = null!;
+    // The program runs link updates on its UI thread, one after another. Here they come from the socket and the background logo
+    // download at the same time, so they take turns (without this, two updates could rebuild the standings at once).
+    private readonly object _ui = new();
 
     public Task InitializeAsync()
     {
@@ -37,7 +40,7 @@ public sealed class LinkIntegrationTests : IAsyncLifetime, IDisposable
         _service = new LinkService(_http, () => { var s = new FakeSocket(); _sockets.Add(s); return s; }, new LinkServiceOptions { Delay = _delays.Delay });
         var logos = new LogoCache(Path.Combine(_dir, "TeamLogos"), _http);
         _vm = new MainWindowViewModel(_recorder, _recorder, _recorder, Path.Combine(_dir, "autosave.json"), assets,
-            linkService: _service, logoCache: logos, uiPost: action => action());
+            linkService: _service, logoCache: logos, uiPost: action => { lock (_ui) action(); });   // one at a time, like the UI thread
         return Task.CompletedTask;
     }
 
