@@ -7,34 +7,30 @@
 <meta http-equiv="Expires" content="0"/>
 <title>Instant Replay</title>
 <style>
-  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Bold.ttf") format('TrueType');font-weight:bold}
-  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Regular.ttf") format('TrueType');font-weight:normal}
+  /* Tournament page style: a night-blue REPLAY tag in Saira with a Teräsyaani edge (the General tab colours no longer apply) */
+  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-ExtraBold.ttf") format('truetype');font-weight:800}
 
   html,body{margin:0;padding:0;width:1920px;height:1080px;background:rgba(0,0,0,0);overflow:hidden}
-  :root{
-    --primary:#0f1114;
-    --secondary:#ffffff;
-    --tertiary:#3a3a90;
-    --quaternary:#2f3a43;
-  }
+  :root{ --sow-night:#001445; --sow-blade:#23c5d7; }
 
   video{position:absolute; inset:0; width:1920px; height:1080px; object-fit:cover; background:#000}
   .hidden{display:none}
 
   .replaytext{
     position:absolute; top:210px; left:30px; display:flex; flex-direction:column; align-items:flex-start;
-    font-family:'Rajdhani',sans-serif; text-transform:uppercase; pointer-events:none;
+    font-family:'Saira Semi Condensed','Arial Narrow',Arial,sans-serif; text-transform:uppercase; pointer-events:none;
   }
   .logo{
     width:150px; height:150px; object-fit:contain; filter:drop-shadow(0 8px 20px rgba(0,0,0,.35)); margin:0 0 16px 10px;
   }
   .badge{
-    background:var(--primary);
-    color:var(--secondary);
-    border-left:7px solid var(--tertiary);
-    padding:6px 12px;
-    font-weight:900; font-size:48px; letter-spacing:.5px;
-    box-shadow:0 8px 22px rgba(0,0,0,.25);
+    background:#134380;
+    color:#fff;
+    border-left:6px solid var(--sow-blade);
+    border-radius:0 6px 6px 0;
+    padding:6px 18px 4px 14px;
+    font-weight:800; font-size:48px; line-height:1.15;
+    box-shadow:0 8px 22px rgba(0,0,0,.3);
     animation: slidein 900ms cubic-bezier(0,0,0,1) 1200ms both;
   }
 
@@ -73,17 +69,8 @@ body.idle .replaytext { opacity: 0; }
 
   const read = p => SOW.read(p);
   const ok = p => SOW.ok(p);
-  const hex=s=>/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test((s||"").trim())?(s||"").trim():null;
 
-  async function applyColors(){
-    const kv={};
-    (await read(GENERAL+"/colors.txt")).split(/\r?\n/).forEach(l=>{ const m=l.match(/^\s*([^=#]+)\s*=\s*(.+?)\s*$/); if(m) kv[m[1].trim().toLowerCase()]=m[2].trim(); });
-    const p=hex(kv.primary)||"#0f1114", s=hex(kv.secondary)||"#fff", t=hex(kv.tertiary)||"#3a3a90", q=hex(kv.quaternary)||"#2f3a43";
-    document.documentElement.style.setProperty("--primary",p);
-    document.documentElement.style.setProperty("--secondary",s);
-    document.documentElement.style.setProperty("--tertiary",t);
-    document.documentElement.style.setProperty("--quaternary",q);
-  }
+
 
   async function setLogo(){
     const cands=[GENERAL+"/OverlayLogo.png", GENERAL+"/ChannelLogo.png", GENERAL+"/image2.png", GENERAL+"/image1.png"];
@@ -213,7 +200,6 @@ body.idle .replaytext { opacity: 0; }
   }
 
   async function init(){
-    await applyColors();
     await setLogo();
     await ok(SB + "/Match/T1Name.txt");   // loads the state
     sync();

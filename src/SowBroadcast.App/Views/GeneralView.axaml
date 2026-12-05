@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SowBroadcast.App.ViewModels"
-             xmlns:controls="using:SowBroadcast.App.Controls"
              xmlns:conv="using:SowBroadcast.App.Converters"
              x:Class="SowBroadcast.App.Views.GeneralView"
              x:DataType="vm:MainWindowViewModel">
@@ -68,25 +67,6 @@
           </Border>
         </Grid>
 
-        <Border Classes="card" Padding="14,10">
-          <StackPanel Spacing="8">
-            <Border Classes="cardTitle"><TextBlock Classes="h2" Text="OVERLAY COLOURS" /></Border>
-            <ItemsControl ItemsSource="{Binding General.Colours}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:OverlayColourViewModel">
-                  <Grid ColumnDefinitions="90,*,170" ColumnSpacing="10" Margin="0,0,16,6">
-                    <TextBlock Classes="label" VerticalAlignment="Center" Text="{Binding Title}" />
-                    <TextBlock Grid.Column="1" Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12" Text="{Binding Description}" />
-                    <controls:ColorField Grid.Column="2" Hex="{Binding Hex}" />
-                  </Grid>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </StackPanel>
-        </Border>
 
       </StackPanel>
     </ScrollViewer>

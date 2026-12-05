@@ -1,12 +1,15 @@
 // Takes 1920x1080 pictures of overlay pages with headless Edge (Chrome DevTools Protocol), for the visual regression check.
 //
-//   node tools/overlay-shots.mjs <outDir> <baseUrl> <name=path> [<name=path> ...] [--wait=5000] [--edge=<path>]
+//   node tools/overlay-shots.mjs <outDir> <baseUrl> <name=path> [<name=path> ...] [--wait=5000] [--edge=<path>] [--eval=<file.js>]
+//
+// --eval runs the script in every page once it has loaded, then waits another second before the picture (e.g. to show a
+// state the live data does not have).
 //
 // e.g.  node tools/overlay-shots.mjs shots/after http://127.0.0.1:8324 scoreboard=/HTML/scoreboard.html team1=/HTML/team.html?side=1
 //
 // The page background is a fixed dark grey so transparent overlays look the same every time. Needs Node 22+ (global WebSocket and fetch).
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync, mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -19,6 +22,7 @@ if (!outDir || !baseUrl || jobSpecs.length === 0) {
     process.exit(2);
 }
 const wait = Number(options.wait ?? 5000);
+const evalScript = options.eval ? readFileSync(options.eval, 'utf8') : null;
 const edge = options.edge ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 mkdirSync(outDir, { recursive: true });
 
@@ -68,6 +72,10 @@ try {
         await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 48, g: 48, b: 48, a: 1 } }, sessionId);
         await send('Page.navigate', { url: baseUrl + path }, sessionId);
         await sleep(wait);
+        if (evalScript) {
+            await send('Runtime.evaluate', { expression: evalScript, awaitPromise: true }, sessionId);
+            await sleep(1000);
+        }
         const shot = await send('Page.captureScreenshot', { format: 'png' }, sessionId);
         writeFileSync(join(outDir, `${name}.png`), Buffer.from(shot.data, 'base64'));
         await send('Target.closeTarget', { targetId });

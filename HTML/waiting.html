@@ -11,28 +11,35 @@
     end    Thank You for Watching: no countdown, the logo sits under the text
   Optional: ?stinger=<ms> delays the slide-in (default 1800).
 -->
+<!-- Tournament page style: night-blue panels, Saira headings, Russo One countdown (white) and
+     scores, the match schedule as a see-through night-blue panel. Every position and size is as before. -->
 <style>
-@font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Bold.ttf") format('truetype');font-weight:700 900}
-@font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Regular.ttf") format('truetype');font-weight:400}
+@font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-Bold.ttf") format('truetype');font-weight:700}
+@font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-ExtraBold.ttf") format('truetype');font-weight:800}
+@font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-Regular.ttf") format('truetype');font-weight:400}
+@font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-SemiBold.ttf") format('truetype');font-weight:600 800}
+@font-face{font-family:'Russo One';src:url("fonts/RussoOne/RussoOne-Regular.ttf") format('truetype')}
 :root{
-  --primary:#0f1114;      
-  --secondary:#ffffff;
-  --tertiary:#3a3a90; 
-  --quaternary:#2f3a43;
-  --radius:16px;
+  --sow-night:#001445; --sow-shadow:#0f356b; --sow-blade:#23c5d7; --sow-frost:#a9b8cc;
+  --heading:'Saira Semi Condensed','Arial Narrow',Arial,sans-serif;
+  --body:'Inter',Arial,sans-serif;
+  --num:'Russo One','Saira Semi Condensed',Arial,sans-serif;
+  --panel:rgba(19,67,128,.92);
+  --radius:8px;
   --shadow:0 10px 28px rgba(0,0,0,.35);
   --social-font-min:14px;
   --social-font-max:38px;
   --social-font:var(--social-font-max);
-  --social-extra-pad:0px; 
+  --social-extra-pad:0px;
 }
 
 *{box-sizing:border-box}
 html,body{
   margin:0; padding:0;
   width:1920px; height:1080px;
-  font-family:'Rajdhani',system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Helvetica Neue',Arial,sans-serif;
+  font-family:var(--body); color:#fff;
   overflow:hidden;
+  -webkit-font-smoothing:antialiased;
 }
 .root{ position:relative; width:1920px; height:1080px; }
 
@@ -49,8 +56,7 @@ html,body{
 .bigtext{
   width:100%;
   min-height:120px;
-  background: color-mix(in srgb, var(--secondary) 50%, transparent);
-  color:var(--primary);
+  background:var(--panel);
   border-radius:var(--radius);
   box-shadow:var(--shadow);
   padding:22px 20px;
@@ -58,10 +64,10 @@ html,body{
   position:relative;
 }
 .bigtext span {
+  font-family:var(--heading);
   font-size: 68px;
-  font-weight: 900;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: .8px;
   white-space: normal;
   word-break: keep-all;
   overflow-wrap: normal;
@@ -69,14 +75,8 @@ html,body{
   display: block;
   width: 100%;
   max-width: 100%;
-  line-height: 1.1;
+  line-height: 1.05;
 }
-.bigtext::before, .bigtext::after{
-  content:""; position:absolute; top:0; bottom:0; width:8px;
-  background:var(--tertiary);
-}
-.bigtext::before{ left:0; border-radius:var(--radius) 0 0 var(--radius); }
-.bigtext::after { right:0; border-radius:0 var(--radius) var(--radius) 0; }
 
 .overlay-logo{
   max-width:100%;
@@ -91,30 +91,31 @@ html,body{
 
 .timer{
   width:100%; height:229px;
-  background: color-mix(in srgb, var(--secondary) 50%, transparent);
+  background:var(--panel);
   border-radius:var(--radius);
   box-shadow:var(--shadow);
   display:flex; flex-direction:column; align-items:center; justify-content:center;
-  color:#fff; text-align:center;
+  text-align:center;
 }
-.timer-value{ font-size:150px; font-weight:900; line-height:1; letter-spacing:2px; }
+.timer-value{ font-family:var(--num); font-size:132px; line-height:1; color:#fff; font-variant-numeric:tabular-nums; }
 
 .video-wrap{
   position:absolute; right:20px; top:20px; width:1420px; height:799px;
-  background:#000; border-radius:var(--radius); box-shadow:var(--shadow);
+  background:#134380; border-radius:var(--radius); box-shadow:var(--shadow);
   overflow:hidden;
   display:flex; align-items:center; justify-content:center;
 }
-video{ width:100%; height:100%; background:#000; object-fit:cover; }
+video{ width:100%; height:100%; background:#134380; object-fit:cover; }
 .novideo{
   position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-  color:#fff; font-size:28px; font-weight:700; letter-spacing:.5px; opacity:.8;
+  font-family:var(--heading); color:var(--sow-frost); font-size:30px; font-weight:700;
 }
 
 .ticker{
   position:absolute; right:20px; top:20px; width:1420px; height:100px;
   transform:translateY(calc(799px + 12px));
-  background: color-mix(in srgb, var(--secondary) 50%, transparent); border-radius:12px; overflow:hidden;
+  background:var(--panel); border-radius:var(--radius); overflow:hidden;
+  box-shadow:var(--shadow);
   display:flex; align-items:center;
 }
 .ticker-inner{
@@ -122,34 +123,34 @@ video{ width:100%; height:100%; background:#000; object-fit:cover; }
   will-change:transform;
   padding-left:100%;
   display:inline-block;
-  font-weight:900; font-size:50px; color:#fff;
-  letter-spacing:.8px; line-height:100px;
-  text-shadow:0 2px 4px rgba(0,0,0,.45);
+  font-family:var(--heading); font-weight:700; font-size:48px; color:#fff;
+  line-height:96px;
   animation:slideLeft 70s linear infinite;
 }
 @keyframes slideLeft{ 0%{transform:translateX(0)} 100%{transform:translateX(-100%)} }
 
 .socials{
   position:absolute;
-  right:20px;                 
-  width:1420px;               
+  right:20px;
+  width:1420px;
   bottom:20px; height:120px;
   display:flex; align-items:center;
   gap:12px; padding:0;
 }
 
 .social-chip{
-  display:inline-flex; align-items:center; gap:0.2em;
-  padding:0.55em calc(0.9em + var(--social-extra-pad));
-  border-radius:999px;
-  background: color-mix(in srgb, var(--secondary) 50%, transparent);
-  color:#fff; font-weight:900; letter-spacing:.04em;
+  display:inline-flex; align-items:center; gap:0.3em;
+  padding:0.5em calc(0.8em + var(--social-extra-pad));
+  border-radius:var(--radius);
+  background:var(--panel);
+  box-shadow:var(--shadow);
+  color:#fff; font-family:var(--heading); font-weight:700;
   font-size: var(--social-font);
   white-space:nowrap;
   flex:0 0 auto; min-width:0;
   line-height:1.2;
 }
-.social-icon{ width:1em; height:1em; flex:0 0 auto; filter: invert(1) brightness(1000%); }
+.social-icon{ width:1em; height:1em; flex:0 0 auto; filter: invert(1) brightness(1000%); color:#fff; }
 .social-chip span{ white-space:nowrap; }
 
 /* === Match schedule: lies over the video, comes and goes (Starting Soon: upcoming; Be Right Back: upcoming + results) === */
@@ -157,76 +158,77 @@ video{ width:100%; height:100%; background:#000; object-fit:cover; }
   --k:1;                       /* shrinks everything a little when many rows have to fit (set by schFit) */
   position:absolute; inset:0; padding:26px 40px 30px;
   display:flex; flex-direction:column; gap:12px;
-  background: color-mix(in srgb, var(--secondary) 74%, transparent);
+  background:rgba(19,67,128,.88);
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
-  border:2px solid color-mix(in srgb, var(--tertiary) 45%, transparent); border-radius:var(--radius);
-  color:var(--primary);
+  border-radius:var(--radius);
+  color:#fff;
   opacity:0; transform:translateY(16px); pointer-events:none;
   transition: opacity 600ms ease, transform 600ms cubic-bezier(.2,.8,.2,1);
 }
 .schedule.show{ opacity:1; transform:none; }
 .sch-title{
   flex:0 0 auto; display:flex; align-items:center; gap:26px;
-  font-size:48px; font-weight:900; letter-spacing:3px; text-transform:uppercase; line-height:1.1;
+  font-family:var(--heading); font-size:52px; font-weight:800; text-transform:uppercase; line-height:1.1;
 }
-.sch-title::after{ content:""; flex:1 1 auto; height:6px; border-radius:3px; background:var(--tertiary); }
+.sch-title::after{ content:""; flex:1 1 auto; height:4px; border-radius:2px; background:var(--sow-blade); }
 .sch-rows{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
 
 /* a day header ("Today", "Saturday") above the matches of that day */
 .sch-day{
   flex:0 0 auto; display:flex; align-items:center; gap:18px;
   margin:calc(12px * var(--k)) 0 calc(4px * var(--k));
-  font-size:calc(28px * var(--k)); font-weight:900; letter-spacing:3px; text-transform:uppercase; line-height:1;
-  color:var(--tertiary);
+  font-family:var(--heading); font-size:calc(30px * var(--k)); font-weight:700; line-height:1;
+  color:var(--sow-blade);
 }
-.sch-day::after{ content:""; flex:1 1 auto; height:2px; background: color-mix(in srgb, var(--primary) 22%, transparent); }
+.sch-day::after{ content:""; flex:1 1 auto; height:2px; background:rgba(169,184,204,.25); }
 
 .sch-row{
   flex:0 0 auto; height:calc(104px * var(--k));
-  display:grid; grid-template-columns:calc(250px * var(--k)) minmax(0,1fr); align-items:center; column-gap:28px;
-  padding:0 18px; border-bottom:2px solid color-mix(in srgb, var(--primary) 16%, transparent);
+  display:grid; grid-template-columns:calc(190px * var(--k)) minmax(0,1fr); align-items:center; column-gap:22px;
+  padding:0 18px; border-bottom:2px solid rgba(169,184,204,.18);
   animation:schIn 520ms cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 70ms);
 }
 @keyframes schIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
 /* the next match: a little bigger and lit */
 .sch-row.next{
-  height:calc(120px * var(--k)); border-radius:12px; border-bottom-color:transparent;
-  background: color-mix(in srgb, var(--tertiary) 20%, transparent);
-  box-shadow: inset 8px 0 0 var(--tertiary);
+  height:calc(120px * var(--k)); border-radius:6px; border-bottom-color:transparent;
+  background:rgba(35,197,215,.12);
+  box-shadow: inset 6px 0 0 var(--sow-blade);
 }
 
 .sch-when{ min-width:0; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:4px; }
-.sch-time{ font-size:calc(46px * var(--k)); font-weight:900; color:var(--tertiary); letter-spacing:.6px; line-height:1; white-space:nowrap; }
-.sch-time.tba{ opacity:.45; }
+.sch-time{ font-family:var(--num); font-size:calc(42px * var(--k)); color:var(--sow-blade); line-height:1; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.sch-time.tba{ color:var(--sow-frost); opacity:.6; }
 .sch-label{
-  max-width:100%; font-size:calc(22px * var(--k)); font-weight:700; opacity:.7; letter-spacing:.8px; line-height:1.1;
-  text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  max-width:100%; font-size:calc(22px * var(--k)); font-weight:600; color:var(--sow-frost); line-height:1.15;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
+/* LIVE as on the tournament page: red text after a small pulsing dot, no filled box */
 .sch-live{
-  display:inline-flex; align-items:center; gap:12px; padding:4px 18px 2px; border-radius:8px;
-  background:#d7263d; color:#fff; font-size:calc(38px * var(--k)); font-weight:900; letter-spacing:2px; line-height:1.2;
+  display:inline-flex; align-items:center; gap:.3em;
+  color:#ff5a5a; font-family:var(--heading); font-size:calc(34px * var(--k)); font-weight:800; line-height:1.1;
 }
-.sch-live::before{ content:""; width:.36em; height:.36em; border-radius:50%; background:#fff; animation:schPulse 1.4s ease-in-out infinite; }
+.sch-live::before{ content:""; width:.32em; height:.32em; border-radius:50%; background:#ff5a5a; animation:schPulse 1.4s ease-in-out infinite; }
 @keyframes schPulse{ 0%,100%{ opacity:1; } 50%{ opacity:.25; } }
 
 /* the two teams are mirrored around a centre that stays in the same place on every row */
-.sch-main{ min-width:0; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; column-gap:22px; }
-.sch-team{ min-width:0; display:flex; align-items:center; gap:calc(18px * var(--k)); }
+.sch-main{ min-width:0; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; column-gap:14px; }
+.sch-team{ min-width:0; display:flex; align-items:center; gap:calc(14px * var(--k)); }
 .sch-team.t1{ justify-content:flex-end; text-align:right; }
 .sch-team.t2{ justify-content:flex-start; text-align:left; }
-.sch-team.lost{ opacity:.55; }
-/* every name has the same size (set by schFit) and may wrap to two lines instead of being cut */
+.sch-team.lost{ opacity:.5; }
+/* every name on one line, all in the same size: the largest at which the longest one fits (set by schFit) */
 .sch-name{
-  flex:0 1 auto; min-width:0; font-size:var(--nf, calc(44px * var(--k))); font-weight:900; text-transform:uppercase;
-  line-height:1.05; text-wrap:balance;
+  flex:0 1 auto; min-width:0; font-family:var(--heading); font-size:var(--nf, calc(44px * var(--k))); font-weight:800;
+  line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 /* the logo always has its place, so the names stay in line whether a team has a logo or not */
 .sch-logo{
-  flex:0 0 auto; width:calc(80px * var(--k)); height:calc(80px * var(--k)); border-radius:calc(14px * var(--k)); overflow:hidden;
+  flex:0 0 auto; width:calc(62px * var(--k)); height:calc(62px * var(--k)); border-radius:calc(8px * var(--k)); overflow:hidden;
 }
 .sch-logo img{ display:block; width:100%; height:100%; object-fit:contain; }
-.sch-mid{ min-width:calc(78px * var(--k)); text-align:center; font-size:calc(30px * var(--k)); font-weight:700; opacity:.7; letter-spacing:2px; }
-.sch-score{ min-width:calc(150px * var(--k)); text-align:center; font-size:calc(60px * var(--k)); font-weight:900; letter-spacing:2px; color:var(--tertiary); white-space:nowrap; }
+.sch-mid{ min-width:calc(60px * var(--k)); text-align:center; font-family:var(--num); font-size:calc(28px * var(--k)); color:var(--sow-frost); }
+.sch-score{ min-width:calc(150px * var(--k)); text-align:center; font-family:var(--num); font-size:calc(56px * var(--k)); color:var(--sow-blade); white-space:nowrap; font-variant-numeric:tabular-nums; }
 
 /* === Scene transition animations === */
 .left-column, .video-wrap, .ticker, #socials {
@@ -261,7 +263,7 @@ body.leaving       #socials     { transform: translateY(30px);  opacity: 0; }
   </div>
   <div class="video-wrap">
     <video id="player" autoplay muted playsinline></video>
-    <div id="noVideo" class="novideo" style="display:none;">NO VIDEOS CONFIGURED</div>
+    <div id="noVideo" class="novideo" style="display:none;">No videos configured</div>
     <div id="schedule" class="schedule">
       <div id="schTitle" class="sch-title"></div>
       <div id="schRows" class="sch-rows"></div>
@@ -311,18 +313,7 @@ setRoots();
 const hex=s=>/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test((s||"").trim())?(s||"").trim():null;
 
 
-  async function applyColors(){
-    const kv={};
-    (await read(GENERAL+"/colors.txt")).split(/\r?\n/).forEach(l=>{
-      const m=l.match(/^\s*([^=#]+)\s*=\s*(.+?)\s*$/); if(m) kv[m[1].trim().toLowerCase()]=m[2].trim();
-    });
-    const p=hex(kv.primary)||"#0f1114", s=hex(kv.secondary)||"#ffffff",
-          t=hex(kv.tertiary)||"#3a3a90", q=hex(kv.quaternary)||"#2f3a43";
-    document.documentElement.style.setProperty("--primary",p);
-    document.documentElement.style.setProperty("--secondary",s);
-    document.documentElement.style.setProperty("--tertiary",t);
-    document.documentElement.style.setProperty("--quaternary",q);
-  }
+
 
 async function resolveOverlayLogo(){
   const p = GENERAL + "/OverlayLogo.png";
@@ -734,7 +725,7 @@ function schRow(page, m, index, next){
   main.appendChild(schTeam("t1", m.team1, m.team1_logo, lost1));
   main.appendChild(page === "results"
     ? schEl("div", "sch-score", (m.score1 == null ? "-" : m.score1) + " – " + (m.score2 == null ? "-" : m.score2))
-    : schEl("div", "sch-mid", "VS"));
+    : schEl("div", "sch-mid", "vs"));
   main.appendChild(schTeam("t2", m.team2, m.team2_logo, lost2));
   row.appendChild(schWhen(page, m));
   row.appendChild(main);
@@ -744,7 +735,8 @@ function schRow(page, m, index, next){
 // The upcoming matches with a header above each day (matches without any time follow "Later" once days have been shown).
 function schUpcomingNodes(list){
   const nodes = [];
-  let group = null, headers = 0, index = 0, nextDone = false;
+  // The next match is lit only while nothing is being played: with a LIVE match the attention belongs there.
+  let group = null, headers = 0, index = 0, nextDone = list.some(m => m.live);
   for (const m of list) {
     const at = m.scheduled_at || m.target_at || 0;
     const key = m.live ? "live" : at ? schDayKey(at) : "later";
@@ -763,7 +755,7 @@ function schUpcomingNodes(list){
 }
 
 // The rows fill the panel: start big (few rows) and shrink everything a step at a time until all of it fits under the title.
-// Then one name size for every team: the largest at which each name fits in two lines.
+// Then one name size for every team: the largest at which every name fits on one line.
 function schFit(panel, rows){
   let k = 1.4;
   panel.style.setProperty("--k", k);
@@ -773,13 +765,10 @@ function schFit(panel, rows){
   }
   const names = [...rows.querySelectorAll(".sch-name")];
   let size = 44 * k;
-  const fits = () => names.every(el => {
-    const lh = parseFloat(getComputedStyle(el).lineHeight) || size * 1.05;
-    return el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().height <= lh * 2 + 2;
-  });
+  const fit = el => el.scrollWidth <= el.clientWidth;   // not a pixel over, or the browser ends the name in "…"
   panel.style.setProperty("--nf", size + "px");
-  while (!fits() && size > 22) {
-    size -= 2;
+  while (!names.every(fit) && size > 16) {
+    size -= 1;
     panel.style.setProperty("--nf", size + "px");
   }
 }
@@ -866,7 +855,6 @@ function startSSE(){
         const d=JSON.parse(ev.data||"{}"); const ch=Array.isArray(d.changed)?d.changed:[];
         if(ch.some(k=>k==="schedule")) upSchedule();
         if(ch.some(k=>k==="schedule.show")) schShowNow();
-        if(ch.some(k=>k==="general.colors")) await applyColors();
 		if(ch.some(k=>k==="waiting.texts")) await upText();
 		if(ch.some(k=>k==="waiting.timer")) await upTimer();
 		if(ch.some(k=>k==="waiting.videos")) await loadPlaylist();
@@ -882,7 +870,6 @@ function startSSE(){
 }
 
 (async ()=>{
-  await applyColors();
   await Promise.all([upText(), upTimer(), loadPlaylist(), upTicker(), upOverlayLogo(), positionOverlayLogo(), upSocials()]);
   fitBigText();
   upSchedule();

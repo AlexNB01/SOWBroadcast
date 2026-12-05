@@ -454,13 +454,11 @@ public sealed class MainWindowViewModelTests : IDisposable
         var vm = CreateWithClock();
         vm.Match.MapsCount = 3;
         vm.General.Host = "Host";
-        vm.General.Colours[0].Hex = "#123456";
         vm.HasUnsentChanges = false;
 
         vm.ResetGeneralCommand.Execute(null);
 
         Assert.Equal("", vm.General.Host);
-        Assert.Equal("#FFFFFF", vm.General.Colours[0].Hex);
         Assert.Equal(3, vm.Match.MapsCount);
         Assert.True(vm.HasUnsentChanges);
         Assert.Empty(_publisher.Parts);
@@ -520,7 +518,6 @@ public sealed class MainWindowViewModelTests : IDisposable
     {
         var vm = CreateWithClock();
         vm.General.Caster2 = "Caster";
-        vm.General.Colours[2].Hex = "#abcdef";
         vm.Waiting.TextEnd = "Bye";
         vm.Waiting.Socials.Single(s => s.Kind == "web").Text = "https://suomiow.fi/x";
         vm.Waiting.AdjustTimerCommand.Execute("90");
@@ -531,7 +528,6 @@ public sealed class MainWindowViewModelTests : IDisposable
         await again.LoadAutosaveAsync();
 
         Assert.Equal("Caster", again.General.Caster2);
-        Assert.Equal("#abcdef", again.General.Colours[2].Hex);
         Assert.Equal("Bye", again.Waiting.TextEnd);
         Assert.Equal("suomiow.fi", again.Waiting.Socials.Single(s => s.Kind == "web").Text);
         Assert.Equal("01:30", again.Waiting.TimerText);

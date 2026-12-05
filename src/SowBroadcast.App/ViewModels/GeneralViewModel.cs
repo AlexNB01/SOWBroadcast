@@ -6,39 +6,12 @@ using SowBroadcast.Core.Model;
 
 namespace SowBroadcast.App.ViewModels;
 
-/// <summary>One of the eight overlay colours: its key in <c>colors.txt</c>, a name, what it colours, and the current value.</summary>
-public sealed partial class OverlayColourViewModel : ObservableObject
-{
-    public OverlayColourViewModel(string key, string title, string description, string hex)
-    {
-        Key = key;
-        Title = title;
-        Description = description;
-        _hex = hex;
-    }
-
-    public string Key { get; }
-    public string Title { get; }
-    public string Description { get; }
-
-    [ObservableProperty] private string _hex;
-}
-
-/// <summary>The General tab: casters and host, the two broadcast logos, the status text and the overlay colours.</summary>
+/// <summary>
+/// The General tab: casters and host, the two broadcast logos and the status text. (The overlay colours are gone from the tab: the
+/// overlays use the Suomi OW palette. Saved colours stay in the state untouched, for the legacy file contract.)
+/// </summary>
 public sealed partial class GeneralViewModel : ObservableObject
 {
-    private static readonly (string Key, string Title, string Description)[] ColourFields =
-    {
-        ("primary", "Primary", "Background colour behind all text"),
-        ("secondary", "Secondary", "Colour of most text"),
-        ("tertiary", "Tertiary", "Accents, scores and behind “vs” in the scenes outside the game"),
-        ("quaternary", "Quaternary", "Background behind scores in the scenes outside the game"),
-        ("quinary", "Quinary", "Matchup labels in the bracket scenes, “Playoffs” text, away screen labels and social media text"),
-        ("senary", "Senary", "Text colour of the message on the away screen and bracket scenes"),
-        ("septenary", "Septenary", "Primary background colour during the stinger transitions"),
-        ("octonary", "Octonary", "Secondary (trailing) background colour during the stinger transitions"),
-    };
-
     private readonly IImagePicker _images;
     private readonly string? _logoFolder;
     private bool _loading;
@@ -47,12 +20,7 @@ public sealed partial class GeneralViewModel : ObservableObject
     {
         _images = images;
         _logoFolder = logoFolder;
-        var defaults = GeneralSettings.DefaultColors();
-        Colours = ColourFields.Select(f => new OverlayColourViewModel(f.Key, f.Title, f.Description, defaults[f.Key])).ToArray();
-        foreach (var colour in Colours) colour.PropertyChanged += (_, _) => RaiseEdited();
     }
-
-    public IReadOnlyList<OverlayColourViewModel> Colours { get; }
 
     [ObservableProperty] private string _host = "";
     [ObservableProperty] private string _caster1 = "";
@@ -107,9 +75,6 @@ public sealed partial class GeneralViewModel : ObservableObject
             ShortStatusText = g.ShortStatusText;
             OverlayLogoPath = string.IsNullOrEmpty(g.OverlayLogoPath) ? null : g.OverlayLogoPath;
             TransitionLogoPath = string.IsNullOrEmpty(g.TransitionLogoPath) ? null : g.TransitionLogoPath;
-            var defaults = GeneralSettings.DefaultColors();
-            foreach (var colour in Colours)
-                colour.Hex = g.Colors.TryGetValue(colour.Key, out var hex) && !string.IsNullOrWhiteSpace(hex) ? hex : defaults[colour.Key];
         }
         finally { _loading = false; }
     }
@@ -125,7 +90,6 @@ public sealed partial class GeneralViewModel : ObservableObject
             ShortStatusText = ShortStatusText.Trim(),
             OverlayLogoPath = string.IsNullOrEmpty(OverlayLogoPath) ? null : OverlayLogoPath,
             TransitionLogoPath = string.IsNullOrEmpty(TransitionLogoPath) ? null : TransitionLogoPath,
-            Colors = Colours.ToDictionary(c => c.Key, c => c.Hex),
         },
     };
 }

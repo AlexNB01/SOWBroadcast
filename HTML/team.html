@@ -81,7 +81,7 @@
     position:absolute; left:50%; top:-25px; transform:translateX(-50%);
     width:50px; height:50px; z-index:3; box-sizing:border-box;
     border-radius:50%; border:3px solid var(--sow-blade);
-    background:var(--sow-night);
+    background:#134380;
     display:flex; align-items:center; justify-content:center;
     box-shadow:0 6px 14px rgba(0,0,0,.4);
   }
@@ -92,7 +92,7 @@
 
   .name-plate{
     flex:0 0 auto; position:relative;
-    background:var(--sow-night); color:#fff;
+    background:#134380; color:#fff;
     padding:34px 10px 24px; text-align:center;
   }
   .p-name{
@@ -107,7 +107,7 @@
   }
   .subs-box{
     display:flex; align-items:stretch;
-    background:var(--sow-night);
+    background:#134380;
     border-radius:6px;
     overflow:hidden;
     box-shadow:0 10px 24px rgba(0,0,0,.35);
@@ -372,7 +372,7 @@
       es.onmessage=async ev=>{
         try{
           const d=JSON.parse(ev.data||"{}"); const ch=Array.isArray(d.changed)?d.changed:[];
-          if(ch.some(k=>k.startsWith(TEAM.toLowerCase() + ".") || k==="general.colors")) await renderQueued();
+          if(ch.some(k=>k.startsWith(TEAM.toLowerCase() + "."))) await renderQueued();
         }catch{}
       };
     }catch{}

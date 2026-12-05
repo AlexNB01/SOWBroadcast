@@ -9,9 +9,11 @@
 <style>
   html,body{margin:0;height:1080px;width:1920px;overflow:hidden;background:transparent}
 
+  /* Suomi OW palette, plain colours: the front layer (with the logo) Leijonansininen, the trailing layer night blue.
+     The General tab colours no longer apply. */
   :root{
-    --stinger:#202224;
-    --stinger-alt:#ffffff;
+    --stinger:#134380;
+    --stinger-alt:#001445;
 	--start-delay: .35s;
   }
 
@@ -62,16 +64,7 @@
   function ok(p){ return SOW.ok(p); }
   const hex=(s,f)=>/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test((s||"").trim())?(s||"").trim():(f||null);
 
-  async function applyColors(){
-    const kv={};
-    (await fetchText(GENERAL+"/colors.txt")).split(/\r?\n/).forEach(l=>{
-      const m=l.match(/^\s*([^=#]+)\s*=\s*(.+?)\s*$/); if(m) kv[m[1].trim().toLowerCase()]=m[2].trim();
-    });
-    const c7 = hex(kv.septenary,    null) || hex(kv.tertiary,   "#202224");
-    const c8 = hex(kv.octonary,     null) || hex(kv.quaternary, "#ffffff");
-    document.documentElement.style.setProperty("--stinger",     c7);
-    document.documentElement.style.setProperty("--stinger-alt", c8);
-  }
+
 
   async function setLogo(){
     const candidates = [
@@ -89,7 +82,6 @@
   }
 
   async function init(){
-    await applyColors();
     await setLogo();
   }
 
