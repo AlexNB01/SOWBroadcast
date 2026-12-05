@@ -7,177 +7,132 @@
 <meta http-equiv="Expires" content="0"/>
 <title>Map Draft</title>
 
+<!-- Tournament page style (SOWDraft Matches tab, .mc-card in sowdraft/public/styles.css): Suomi OW palette, each
+     team's half of the bar tinted with its colour and fading toward the middle, Russo One score in the middle. -->
 <style>
-  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Bold.ttf") format('TrueType');font-weight:bold}
-  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Regular.ttf") format('TrueType');font-weight:normal}
+  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-Bold.ttf") format('truetype');font-weight:700}
+  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-ExtraBold.ttf") format('truetype');font-weight:800}
+  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-Regular.ttf") format('truetype');font-weight:400}
+  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-SemiBold.ttf") format('truetype');font-weight:600 800}
+  @font-face{font-family:'Russo One';src:url("fonts/RussoOne/RussoOne-Regular.ttf") format('truetype')}
 
+  :root{
+    --sow-night:#001445; --sow-shadow:#0f356b; --sow-blade:#23c5d7; --sow-frost:#a9b8cc;
+    --heading:'Saira Semi Condensed','Arial Narrow',Arial,sans-serif;
+    --body:'Inter',Arial,sans-serif;
+    --num:'Russo One','Saira Semi Condensed',Arial,sans-serif;
+    --t1:#27AAE1; --t2:#C80013;
+    --sb-h:130px; --bb-h:120px;
+  }
   html,body{
     margin:0; padding:0; width:1920px; height:1080px; overflow:hidden;
-    font-family:'Rajdhani',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
-    font-weight:800; text-transform:uppercase;
+    font-family:var(--body); color:#fff; background:var(--sow-night);
     -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
-    background:#000;
-  }
-  :root{
-    --primary:#0f1114; --secondary:#ffffff; --tertiary:#3a3a90; --quaternary:#006ea1;
-    --t1:#27AAE1; --t2:#C80013;
-    --radius:12px; --radius-sm:8px; --gap:16px;
-    --shadow:0 8px 22px rgba(0,0,0,.25);
-    --sb-h:130px;
   }
 
-  /* ==== SCOREBOARD ==== */
-  .scoreboardwrapper{
-    position:absolute; left:0; top:0; width:1920px; height:var(--sb-h);
-    pointer-events:none; z-index:10;
-  }
+  /* ==== SCOREBOARD (.mc-card) ==== */
+  .scoreboardwrapper{ position:absolute; left:0; top:0; width:1920px; height:var(--sb-h); pointer-events:none; z-index:10; }
   .scorebar{
-    width:1920px; height:var(--sb-h);
-    background:var(--primary);
-    position:relative;
-    display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
-    align-items:stretch; padding:0 16px; box-sizing:border-box;
+    position:relative; overflow:hidden; box-sizing:border-box;
+    width:1920px; height:var(--sb-h); padding:0 40px;
+    display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:32px;
+    background:var(--sow-shadow);
+    box-shadow:0 4px 0 var(--sow-blade);
   }
-  .scorebar::before,.scorebar::after{
-    content:""; position:absolute; top:0; bottom:0; width:8px;
-  }
-  .scorebar::before{ left:0; background:var(--t1); }
-  .scorebar::after { right:0; background:var(--t2); }
+  /* Team colour layers, fading out toward the middle (.mc-bg) */
+  .team-tint{ position:absolute; top:0; bottom:0; width:55%; opacity:.6; pointer-events:none; }
+  .team-tint.left { left:0;  background:linear-gradient(90deg, var(--t1) 0%, transparent 100%); }
+  .team-tint.right{ right:0; background:linear-gradient(270deg, var(--t2) 0%, transparent 100%); }
 
-  .team{
-    height:100%; display:flex; align-items:center; gap:16px;
-    overflow:hidden;
-  }
-  .team2{ flex-direction:row-reverse; }
-
+  .team{ position:relative; z-index:1; height:100%; min-width:0; display:flex; align-items:center; gap:24px; }
+  .team1{ justify-content:flex-start; }
+  .team2{ flex-direction:row-reverse; justify-content:flex-start; }
   .teamlogo{
-    flex-shrink:0; width:80px; height:88%;
+    flex-shrink:0; width:92px; height:92px;
     background-size:contain; background-position:center; background-repeat:no-repeat;
+    filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));
   }
   .teamname{
-    flex:1 1 auto; font-weight:900; font-size:64px; letter-spacing:.5px;
+    flex:1 1 auto; min-width:0;
+    font-family:var(--heading); font-weight:800; font-size:64px; line-height:1;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-    color:var(--secondary); text-align:center;
+    text-shadow:0 2px 8px rgba(0,0,0,.55);
   }
-  /* Always shown, even at 0-0 - hiding it at 0-0 left the MAP PICK badge
-     looking oddly far from the center VS box with nothing to anchor it to
-     on that side. */
-  .scorebox{
-    flex:0 0 105px; height:100%; display:flex; align-items:center; justify-content:center;
-    background:var(--quaternary);
-  }
-  .teamscore{ font-size:68px; font-weight:900; line-height:1; color:#fff; }
+  .team2 .teamname{ text-align:right; }
 
-  /* MAP PICK badge — kept in the flex flow at all times (hidden via
-     visibility, not display) so it always reserves its width; toggling
-     display:none instead would resize the flex:1 team name next to it and
-     make it visibly jump sideways whenever a pick badge appears/disappears. */
-  .mappick-wrap{
-    flex-shrink:0; height:100%; display:flex; align-items:center;
-    visibility:hidden;
-  }
+  /* MAP PICK tag: kept in the flow (visibility, not display) so the name next to it never jumps */
+  .mappick-wrap{ flex-shrink:0; visibility:hidden; }
   .mappick-wrap.shown{ visibility:visible; }
   .mappick-badge{
-    display:flex; align-items:center; gap:8px;
-    padding:0 16px; height:56%;
-    font-size:22px; font-weight:900; letter-spacing:1.5px;
-    white-space:nowrap; border-radius:4px;
+    padding:6px 16px; border-radius:4px;
+    font-family:var(--heading); font-weight:700; font-size:26px; line-height:1.1; white-space:nowrap;
+    color:var(--sow-night); background:var(--sow-blade);
   }
-  .mappick-badge.t1{ color:var(--t1); background:rgba(var(--t1-rgb),.12); }
-  .mappick-badge.t2{ color:var(--t2); background:rgba(var(--t2-rgb),.12); }
-  .mappick-badge .arrows{ letter-spacing:-3px; opacity:.8; font-size:20px; }
 
-  /* center block */
-  .center-info{
-    height:100%; display:flex; flex-direction:column;
-    align-items:center; justify-content:center; gap:2px;
-    padding:0 28px; background:var(--tertiary);
-    color:var(--primary); min-width:180px;
-  }
-  .center-round { font-size:64px; font-weight:900; letter-spacing:.8px; line-height:1; }
-  .center-format{ font-size:32px; font-weight:700; letter-spacing:.4px; opacity:.8; line-height:1.15; }
+  /* center block (.mc-center): the score, level with the team names */
+  .center-info{ position:relative; z-index:1; display:flex; align-items:center; justify-content:center; min-width:220px; }
+  .center-score{ display:flex; align-items:center; gap:18px; font-family:var(--num); font-size:76px; line-height:1; font-variant-numeric:tabular-nums; }
+  .center-score .dash{ font-size:44px; color:var(--sow-frost); opacity:.6; }
 
   /* ==== MAIN SCENE ==== */
-  .draft-scene{
-    position:absolute; left:0; top:var(--sb-h);
-    width:1920px; height:calc(1080px - var(--sb-h));
-    overflow:hidden;
-  }
+  .draft-scene{ position:absolute; left:0; top:var(--sb-h); width:1920px; height:calc(1080px - var(--sb-h)); overflow:hidden; }
 
-  /* Map background */
   /* A plain positioning box: either its own background-image (the still) or the .map-media video inside it
      (when Maps/<slug>.mp4 exists) carries the picture; both are sized to cover. */
   .map-bg{
     position:absolute; inset:0; overflow:hidden;
     background-size:cover; background-position:center;
-    filter:brightness(.65) saturate(.85);
+    filter:brightness(.7) saturate(.85);
   }
-  .map-media{
-    position:absolute; inset:0; width:100%; height:100%;
-    object-fit:cover; object-position:center;
-    display:none;
-  }
+  .map-media{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; display:none; }
   .map-media.show{ display:block; }
 
-  /* Gradient overlays */
+  /* The map fades into the night blue at the sides and toward the bottom bar */
   .map-overlay{
     position:absolute; inset:0;
     background:
-      linear-gradient(to right,  rgba(0,0,0,.55) 0%, transparent 30%, transparent 70%, rgba(0,0,0,.55) 100%),
-      linear-gradient(to bottom, rgba(0,0,0,.2)  0%, transparent 30%, rgba(0,0,0,.65) 75%, rgba(0,0,0,.85) 100%);
+      linear-gradient(to right,  rgba(0,20,69,.6) 0%, transparent 30%, transparent 70%, rgba(0,20,69,.6) 100%),
+      linear-gradient(to bottom, rgba(0,20,69,.25) 0%, transparent 30%, rgba(0,20,69,.7) 75%, rgba(0,20,69,.92) 100%);
   }
 
   /* Hero body images */
   .hero-body{
     position:absolute; top:0; bottom:0;
-    width:62%;
-    background-size:auto 118%;
-    background-repeat:no-repeat; background-position:top center;
+    background-size:auto 118%; background-repeat:no-repeat; background-position:top center;
     z-index:2;
   }
   .hero-left{ left:0;  width:50%; }
   .hero-right{ right:0; width:50%; }
 
-  /* Bottom bar — mirrors scorebar style */
+  /* Bottom bar: each team's ban on its side, the map in the middle */
   .bottom-bar{
-    position:absolute; bottom:0; left:0; right:0; height:110px;
-    background:var(--primary);
-    display:grid; grid-template-columns:1fr auto 1fr;
-    align-items:stretch;
-    z-index:5;
+    position:absolute; bottom:0; left:0; right:0; height:var(--bb-h);
+    display:grid; grid-template-columns:1fr auto 1fr; align-items:stretch;
+    background:var(--sow-shadow); z-index:5;
   }
-  .bottom-team{
-    display:flex; align-items:center; justify-content:center; padding:0 24px;
-    overflow:hidden;
-  }
-  .bottom-team.right{ justify-content:center; }
-
+  .bottom-team{ display:flex; align-items:center; justify-content:center; padding:0 24px; overflow:hidden; }
   .hero-name{
-    font-size:44px; font-weight:900; letter-spacing:.8px; line-height:1;
+    font-family:var(--heading); font-weight:800; font-size:48px; line-height:1;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-    color:var(--secondary);
   }
 
   .bottom-center{
-    background:var(--tertiary); color:var(--primary);
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:0 28px; gap:2px; min-width:200px;
+    position:relative; min-width:420px; padding:0 48px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    background:var(--sow-night);
   }
-  .map-name-label{
-    font-size:32px; font-weight:900; letter-spacing:.8px; line-height:1;
-  }
-  .map-mode-label{
-    font-size:18px; font-weight:700; letter-spacing:.5px; opacity:.8; line-height:1.2;
-  }
+  .bottom-center::before{ content:""; position:absolute; left:0; right:0; top:0; height:4px; background:var(--sow-blade); }
+  .map-name-label{ font-family:var(--heading); font-weight:800; font-size:48px; line-height:1; text-transform:uppercase; white-space:nowrap; }
+  .map-mode-label{ font-size:22px; font-weight:600; color:var(--sow-frost); line-height:1.2; }
+  .map-mode-label:empty{ display:none; }
 
   /* Center divider */
   .center-divider{
-    position:absolute; left:50%; top:0; bottom:110px;
+    position:absolute; left:50%; top:0; bottom:var(--bb-h);
     width:2px; transform:translateX(-50%);
-    background:linear-gradient(to bottom, transparent 0%, rgba(255,255,255,.35) 15%, rgba(255,255,255,.35) 85%, transparent 100%);
+    background:linear-gradient(to bottom, transparent 0%, rgba(169,184,204,.4) 15%, rgba(169,184,204,.4) 85%, transparent 100%);
     z-index:3; pointer-events:none;
   }
-
 </style>
 </head>
 <body>
@@ -185,44 +140,32 @@
 <!-- SCOREBOARD -->
 <div class="scoreboardwrapper">
   <div class="scorebar">
+    <div class="team-tint left"></div>
+    <div class="team-tint right"></div>
 
-    <!-- Team 1 (left) — map-pick badge sits between the team name and the
-         score box, right next to the team it belongs to. -->
+    <!-- Team 1 (left): logo, name, map-pick tag next to the score in the middle -->
     <div class="team team1">
       <div class="teamlogo" id="t1logo"></div>
-      <div class="teamname" id="t1name">TEAM 1</div>
-      <div id="mappick-t1-wrap" class="mappick-wrap">
-        <div class="mappick-badge t1"><span class="arrows">◀◀</span> MAP PICK</div>
-      </div>
-      <div class="scorebox" id="t1scorebox">
-        <span class="teamscore" id="t1score">0</span>
-      </div>
+      <div class="teamname" id="t1name">Team 1</div>
+      <div id="mappick-t1-wrap" class="mappick-wrap"><div class="mappick-badge">Map pick</div></div>
     </div>
 
-    <!-- Center info -->
     <div class="center-info">
-      <div class="center-round"  id="centerRound"></div>
-      <div class="center-format" id="centerFormat"></div>
+      <div class="center-score"><span id="t1score">0</span><span class="dash">–</span><span id="t2score">0</span></div>
     </div>
 
-    <!-- Team 2 (right, row-reverse) — DOM order: logo, name, mappick, score → displays as: score, mappick, name, logo -->
+    <!-- Team 2 (right, row-reverse): shows as map-pick tag, name, logo -->
     <div class="team team2">
       <div class="teamlogo" id="t2logo"></div>
-      <div class="teamname" id="t2name">TEAM 2</div>
-      <div id="mappick-t2-wrap" class="mappick-wrap">
-        <div class="mappick-badge t2">MAP PICK <span class="arrows">▶▶</span></div>
-      </div>
-      <div class="scorebox" id="t2scorebox">
-        <span class="teamscore" id="t2score">0</span>
-      </div>
+      <div class="teamname" id="t2name">Team 2</div>
+      <div id="mappick-t2-wrap" class="mappick-wrap"><div class="mappick-badge">Map pick</div></div>
     </div>
-
   </div>
 </div>
 
 <!-- MAIN SCENE -->
 <div class="draft-scene">
-  <div class="map-bg"      id="mapBg">
+  <div class="map-bg" id="mapBg">
     <video class="map-media" id="mapBgVideo" muted loop playsinline autoplay></video>
   </div>
   <div class="map-overlay"></div>
@@ -301,31 +244,14 @@ async function heroBodyUrl(name){
   return `${SB}/${rel}?_=${Date.now()}`;
 }
 
-/* Colors */
-async function applyColors(){
-  const kv={};
-  (await read(GENERAL+"/colors.txt")).split(/\r?\n/).forEach(l=>{
-    const m=l.match(/^\s*([^=#]+)\s*=\s*(.+?)\s*$/); if(m) kv[m[1].trim()]=m[2].trim();
-  });
-  const p=hex(kv.primary)||"#0f1114", s=hex(kv.secondary)||"#ffffff",
-        t=hex(kv.tertiary)||"#3a3a90",  q=hex(kv.quaternary)||"#006ea1";
-  document.documentElement.style.setProperty("--primary",p);
-  document.documentElement.style.setProperty("--secondary",s);
-  document.documentElement.style.setProperty("--tertiary",t);
-  document.documentElement.style.setProperty("--quaternary",q);
-}
-
 // Shrinks a single-line, no-wrap team name's font size until it fits its
 // reserved space instead of getting clipped by the ellipsis - mirrors
 // fitCaptionText() in maps.html. Must run after the text is set and the
 // element is laid out, since it measures the real column width.
-async function fitTeamName(el, maxSize=64, minSize=28){
+async function fitTeamName(el, maxSize=64, minSize=30){
   if (document.fonts) {
     try {
-      await Promise.all([
-        document.fonts.load(`900 ${maxSize}px Rajdhani`),
-        document.fonts.load(`700 ${maxSize}px Rajdhani`),
-      ]);
+      await document.fonts.load(`800 ${maxSize}px "Saira Semi Condensed"`);
       await document.fonts.ready;
     } catch {}
   }
@@ -340,7 +266,7 @@ async function fitTeamName(el, maxSize=64, minSize=28){
 /* Teams */
 async function upT1(){
   const t1name=document.getElementById("t1name");
-  t1name.textContent=((await read(MATCH+"/T1Name.txt")).trim()||"TEAM 1").toUpperCase();
+  t1name.textContent=(await read(MATCH+"/T1Name.txt")).trim()||"Team 1";
   await fitTeamName(t1name);
   document.getElementById("t1score").textContent=(await read(MATCH+"/T1Score.txt")).trim()||"0";
   const c=hex((await read(MATCH+"/T1Color.txt")).trim())||"#27AAE1";
@@ -352,7 +278,7 @@ async function upT1(){
 }
 async function upT2(){
   const t2name=document.getElementById("t2name");
-  t2name.textContent=((await read(MATCH+"/T2Name.txt")).trim()||"TEAM 2").toUpperCase();
+  t2name.textContent=(await read(MATCH+"/T2Name.txt")).trim()||"Team 2";
   await fitTeamName(t2name);
   document.getElementById("t2score").textContent=(await read(MATCH+"/T2Score.txt")).trim()||"0";
   const c=hex((await read(MATCH+"/T2Color.txt")).trim())||"#C80013";
@@ -377,7 +303,7 @@ async function renderScene(state){
     await setMapBg(cur.map);
     const meta=mapsBySlug[slug];
     document.getElementById("mapNameLabel").textContent=(meta?.name||cur.map).toUpperCase();
-    const mode=(meta?.mode||cur.mode||"").toUpperCase();
+    const mode=meta?.mode||cur.mode||"";
     document.getElementById("mapModeLabel").textContent=mode;
   } else {
     await setMapBg(null);
@@ -393,7 +319,7 @@ async function renderScene(state){
   if(t1ban){
     heroLeft.style.backgroundImage=`url('${await heroBodyUrl(t1ban)}')`;
     heroLeft.style.display="block";
-    document.getElementById("heroNameLeft").textContent=t1ban.toUpperCase();
+    document.getElementById("heroNameLeft").textContent=t1ban;
   } else {
     heroLeft.style.display="none";
     document.getElementById("heroNameLeft").textContent="";
@@ -403,7 +329,7 @@ async function renderScene(state){
   if(t2ban){
     heroRight.style.backgroundImage=`url('${await heroBodyUrl(t2ban)}')`;
     heroRight.style.display="block";
-    document.getElementById("heroNameRight").textContent=t2ban.toUpperCase();
+    document.getElementById("heroNameRight").textContent=t2ban;
   } else {
     heroRight.style.display="none";
     document.getElementById("heroNameRight").textContent="";
@@ -421,12 +347,7 @@ async function renderScene(state){
     w1.classList.remove("shown"); w2.classList.remove("shown");
   }
 
-  // Center info
-  const division=(state.general?.division||"").trim();
-  const mapsCount=state.general?.maps_count||"";
-  const mapLine=ci&&mapsCount ? `MAP ${ci}/${mapsCount}` : ci ? `MAP ${ci}` : "";
-  document.getElementById("centerRound").textContent=division ? division.toUpperCase() : "VS";
-  document.getElementById("centerFormat").textContent=mapLine;
+
 }
 
 let _prevSig=null;
@@ -446,7 +367,6 @@ async function tick(){
     ].join("|");
     if(sig!==_prevSig){
       _prevSig=sig;
-      await applyColors();
       await Promise.all([upT1(),upT2()]);
       await renderScene(state);
     }
