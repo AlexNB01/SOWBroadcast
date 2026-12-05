@@ -733,7 +733,8 @@ public sealed class TournamentMapperTests
 
         var rounds = TournamentMapper.Bracket(snap, NoLogo).Rounds;
 
-        Assert.Equal(new[] { "Upper Quarterfinals", "Upper Semifinals", "Upper Final" }, rounds.Select(r => r.Name));
+        // Single elimination: named as on the tournament page, without "Upper"
+        Assert.Equal(new[] { "Quarterfinals", "Semifinals", "Grand Final" }, rounds.Select(r => r.Name));
         Assert.Equal(4, rounds[0].Slots);
         Assert.Equal(new[] { "p2" }, rounds[0].Matches.Select(m => m.Id));
         Assert.Equal(2, rounds[0].Matches[0].Slot);
@@ -779,7 +780,7 @@ public sealed class TournamentMapperTests
 
         var rounds = TournamentMapper.Bracket(snap, NoLogo).Rounds;
 
-        Assert.Equal(new[] { "Upper Final", "Upper Final" }, rounds.Select(r => r.Name));
+        Assert.Equal(new[] { "Grand Final", "Grand Final" }, rounds.Select(r => r.Name));
     }
 }
 

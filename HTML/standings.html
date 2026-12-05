@@ -6,67 +6,76 @@
 <meta http-equiv="Pragma" content="no-cache"/>
 <meta http-equiv="Expires" content="0"/>
 <title>Standings</title>
+<!-- Looks like the standings cards on the SOWDraft tournament page (sowdraft/public/styles.css, .sg-*):
+     Suomi OW palette, Saira headings, Inter text, Russo One numbers. -->
 <style>
-  @font-face{font-family:'Rajdhani';src:url("../../HTML/fonts/Rajdhani/Rajdhani-Bold.ttf") format('TrueType');font-weight:bold}
-  @font-face{font-family:'Rajdhani';src:url("../../HTML/fonts/Rajdhani/Rajdhani-Regular.ttf") format('TrueType');font-weight:normal}
-  html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden;font-family:'Rajdhani',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:var(--text)}
+  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-Bold.ttf") format('truetype');font-weight:700}
+  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-ExtraBold.ttf") format('truetype');font-weight:800}
+  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-Regular.ttf") format('truetype');font-weight:400}
+  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-SemiBold.ttf") format('truetype');font-weight:600 800}
+  @font-face{font-family:'Russo One';src:url("fonts/RussoOne/RussoOne-Regular.ttf") format('truetype')}
   :root{
-    --primary:#0f1114;
-    --secondary:#ffffff;
-    --tertiary:#55aaff;
-    --quaternary:#16191f;
-    --bg:var(--primary);
-    --panel:var(--quaternary);
-    --text:var(--secondary);
-    --line:rgba(255,255,255,0.08);
-    --accent:var(--tertiary);
-    --qualified:#33d17a;
-    --eliminated:#ff5c5c;
-    --flash:rgba(255,255,255,0.3);
-    --row-bg:rgba(255,255,255,0.10);
+    --sow-night:#001445;
+    --sow-lion:#134380;
+    --sow-shadow:#0f356b;
+    --sow-blade:#23c5d7;
+    --sow-frost:#a9b8cc;
+    --sow-loss:#e06c6c;
+    --heading:'Saira Semi Condensed','Arial Narrow',Arial,sans-serif;
+    --body:'Inter',Arial,sans-serif;
+    --num:'Russo One','Saira Semi Condensed',Arial,sans-serif;
     --rs:1;
-    --stat-pos:#33d17a;
-    --stat-neg:#ff5c5c;
   }
+  html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden;font-family:var(--body);color:#fff}
   .canvas{width:1920px;height:1080px;transform:scale(min(calc(100vw / 1920), calc(100vh / 1080)));transform-origin:top left;}
-  .frame{box-sizing:border-box;padding:80px 90px;display:flex;flex-direction:column;gap:18px;height:100%;}
-  .page-header{display:flex;align-items:center;justify-content:space-between;width:100%;gap:24px;}
-  .header-text{background:var(--primary);border-left:10px solid var(--accent);border-radius:16px;padding:18px 26px;box-shadow:0 14px 32px rgba(0,0,0,0.35);display:flex;flex-direction:column;gap:4px;align-self:flex-start;}
-  .title{font-size:58px;font-weight:800;letter-spacing:1px;text-transform:uppercase;}
-  .subtitle{font-size:28px;font-weight:500;opacity:0.7;letter-spacing:0.5px;margin-top:-8px;}
   .overlay-scale{transform:scale(var(--ui-scale, 1));transform-origin:top left;height:100%;width:100%;}
-  .tables{display:flex;flex-direction:column;gap:20px;flex:1;min-height:0;}
+  .frame{box-sizing:border-box;padding:70px 90px;display:flex;flex-direction:column;gap:30px;height:100%;}
+  .page-header{display:flex;flex-direction:column;gap:2px;}
+  .title{font-family:var(--heading);font-size:72px;line-height:1.05;font-weight:800;text-transform:uppercase;}
+  .subtitle{font-family:var(--heading);font-size:32px;font-weight:700;color:var(--sow-frost);}
+  .subtitle:empty{display:none;}
+  .tables{display:flex;flex-direction:column;gap:24px;flex:1;min-height:0;}
   .tables.single .rows{flex:1;min-height:0;}
   .tables.multi{display:grid;grid-auto-rows:auto;gap:24px;align-content:start;}
-  .table{background:var(--primary);border-radius:18px;padding:22px 26px;box-shadow:0 18px 40px rgba(0,0,0,0.45);display:flex;flex-direction:column;min-height:0;overflow:hidden;}
+  /* .sg-card */
+  .table{background:var(--sow-shadow);border-radius:8px;padding:26px 30px 22px;display:flex;flex-direction:column;min-height:0;overflow:hidden;}
   .table-scale{transform-origin:top left;width:100%;height:100%;}
-  .table-inner{display:flex;flex-direction:column;gap:calc(12px * var(--rs));flex:1;}
-  .group-title{font-size:32px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:4px;margin-left:10px;}
-  .row{display:grid;align-items:center;gap:calc(16px * var(--rs));padding:calc(10px * var(--rs)) calc(10px * var(--rs));border-radius:calc(12px * var(--rs));transition:background 0.6s ease;}
-  .row.header{font-size:calc(26px * var(--rs));text-transform:uppercase;letter-spacing:1px;padding-bottom:calc(6px * var(--rs));border-bottom:1px solid var(--line);color:var(--text);font-weight:600;opacity:0.75;}
-  .row.body{font-size:calc(28px * var(--rs));background:transparent;}
-  .rows .row.body:nth-child(odd){background:var(--row-bg);}
-  .row.placeholder{visibility:hidden;}
+  .table-inner{display:flex;flex-direction:column;flex:1;}
+  /* .sg-card-title */
+  .group-title{font-family:var(--heading);font-size:40px;line-height:1.15;font-weight:800;margin:0 0 18px;padding-bottom:12px;border-bottom:4px solid var(--sow-blade);}
+  .row{display:grid;align-items:center;gap:0 calc(12px * var(--rs) * var(--cd, 1));}
+  /* .sg-table th */
+  .row.header{font-family:var(--heading);font-size:calc(28px * var(--rs));font-weight:700;color:var(--sow-frost);padding:0 calc(12px * var(--rs)) calc(8px * var(--rs));}
   .rows{display:flex;flex-direction:column;gap:calc(6px * var(--rs));}
+  /* .sg-table td */
+  .row.body{font-size:calc(28px * var(--rs));background:rgba(0,0,0,0.2);border-radius:4px;padding:calc(13px * var(--rs)) calc(12px * var(--rs));font-variant-numeric:tabular-nums;}
+  .row.placeholder{visibility:hidden;}
+  .row.eliminated{opacity:0.55;}
   .cell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .rank{text-align:center;font-weight:700;opacity:0.75;}
   .center{text-align:center;}
-  .team{display:flex;align-items:center;gap:calc(16px * var(--rs));min-width:0;}
-  .team-name{font-weight:600;}
-  .logo{width:calc(48px * var(--rs));height:calc(48px * var(--rs));background-size:contain;background-position:center;background-repeat:no-repeat;border-radius:calc(10px * var(--rs));background-color:transparent;flex-shrink:0;}
-  .stat-pos{color:var(--stat-pos);font-weight:700;}
-  .stat-neg{color:var(--stat-neg);font-weight:700;}
-  .status{padding:6px 12px;border-radius:999px;font-size:calc(18px * var(--rs));text-transform:uppercase;letter-spacing:1px;justify-self:left;text-align:center;}
-  .status.qualified{background:rgba(51,209,122,0.2);color:var(--qualified);}
-  .status.eliminated{background:rgba(255,92,92,0.2);color:var(--eliminated);}
+  .rank{font-family:var(--num);font-size:calc(32px * var(--rs));color:var(--sow-frost);}
+  .through .rank{color:var(--sow-blade);}
+  .team{display:flex;align-items:center;gap:calc(18px * var(--rs) * var(--cd, 1));min-width:0;}
+  .team-name{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:calc(1em * var(--nf, 1));}
+  /* Last step of fitting long names: the narrower Saira for the names */
+  .table.condensed .team-name{font-family:var(--heading);font-weight:700;}
+  .table.condensed .through .team-name{font-weight:800;}
+  .through .team-name{font-weight:800;}
+  .logo{width:calc(48px * var(--rs));height:calc(48px * var(--rs));flex-shrink:0;object-fit:contain;border-radius:calc(10px * var(--rs));}
+  /* A team without a logo: its letters on a circle in a colour taken from its name (.sg-logo-initials) */
+  .logo.initials{display:flex;align-items:center;justify-content:center;border-radius:50%;font-weight:800;font-size:calc(19px * var(--rs));letter-spacing:0.02em;color:#fff;
+    background:linear-gradient(135deg, hsl(var(--tc-hue, 205) 65% 40%), hsl(calc(var(--tc-hue, 205) + 40) 60% 22%));}
+  .logo.initials.long{font-size:calc(13px * var(--rs));letter-spacing:0;}
+  .dim{color:var(--sow-frost);opacity:0.75;}
+  .pos{color:var(--sow-blade);}
+  .neg{color:var(--sow-loss);}
+  .pts{font-weight:800;font-size:calc(31px * var(--rs));color:#fff;}
+  .legend{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:24px;color:var(--sow-frost);}
+  .legend span{width:20px;height:20px;border-radius:4px;background:var(--sow-blade);}
   .flash{animation:flash 1.2s ease;}
   .flash-cell{animation:flashCell 1.2s ease;}
-  @keyframes flash{
-    0%{background:var(--flash);}100%{background:var(--row-bg);}
-  }
-  @keyframes flashCell{
-    0%{color:#fff;}50%{color:var(--accent);}100%{color:#fff;}
-  }
+  @keyframes flash{0%{background:rgba(35,197,215,0.35);}100%{background:rgba(0,0,0,0.2);}}
+  @keyframes flashCell{0%{color:#fff;}50%{color:var(--sow-blade);}100%{color:inherit;}}
 
 /* === Scene transition animations === */
 .canvas {
@@ -82,10 +91,8 @@ body.leaving       .canvas { transform: translateY(32px); opacity: 0; }
     <div class="overlay-scale" id="overlay">
       <div class="frame">
         <div class="page-header">
-          <div class="header-text">
-            <div class="title" id="title">Standings</div>
-            <div class="subtitle" id="subtitle"></div>
-          </div>
+          <div class="title" id="title">Standings</div>
+          <div class="subtitle" id="subtitle"></div>
         </div>
         <div class="tables" id="tables"></div>
       </div>
@@ -94,20 +101,12 @@ body.leaving       .canvas { transform: translateY(32px); opacity: 0; }
 <script src="sow-data.js"></script>
 <script>
   const SB = "../Scoreboard";
-  const GENERAL = `${SB}/General`;
   const STANDINGS_JSON = `${SB}/Standings/standings.json`;
-  let previous = null
-  
-  function getTeamName(row){
-  return (row && (row.team ?? row.team_name ?? "")) || "";
-  }
-  function getLogoPath(row){
-    return (row && (row.logo ?? row.logo_path ?? "")) || "";
-  }
-  function getAbbr(row){
-    return (row && (row.abbr ?? row.team_abbr ?? "")) || "";
-  }
+  let previous = null;
 
+  function getTeamName(row){ return (row && (row.team ?? row.team_name ?? "")) || ""; }
+  function getLogoPath(row){ return (row && (row.logo ?? row.logo_path ?? "")) || ""; }
+  function getAbbr(row){ return (row && (row.abbr ?? row.team_abbr ?? "")) || ""; }
 
   function isAbsolute(path){
     return /^(https?:|file:|data:)/i.test(path) || /^[a-zA-Z]:[\\/]/.test(path) || path.startsWith("/") || path.startsWith("\\\\");
@@ -120,165 +119,92 @@ body.leaving       .canvas { transform: translateY(32px); opacity: 0; }
     }
     return `${SB}/${path.replace(/\\/g,"/")}`;
   }
-  function withCacheBuster(url){
-    if(!url) return "";
-    const joiner = url.includes("?") ? "&" : "?";
-    return `${url}${joiner}_=${Date.now()}`;
-  }
   function logoUrlWithCache(path, prevPath){
     const url = logoUrl(path);
     if(!url) return "";
     const prevUrl = logoUrl(prevPath);
     if(prevUrl && prevUrl === url) return url;
-    return withCacheBuster(url);
+    return `${url}${url.includes("?") ? "&" : "?"}_=${Date.now()}`;
   }
 
-  function read(p){ return SOW.read(p); }
-
-  function hex(value, fallback){
-    const s = (value || "").trim();
-    if(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(s)) return s;
-    return fallback;
+  // Same colour pick as the tournament page (teamHue in sowdraft/public/tournament.js), so a team without a logo
+  // gets the same circle here as there.
+  const TEAM_HUES = [205, 255, 285, 320, 350, 15, 35, 165, 185, 230];
+  function teamHue(name){
+    let h = 2166136261;
+    for(const c of name || ""){ h ^= c.codePointAt(0); h = Math.imul(h, 16777619); }
+    return TEAM_HUES[(h >>> 0) % TEAM_HUES.length];
   }
-
-  function hexToRgb(value){
-    const clean = (value || "").replace("#", "");
-    if(clean.length === 3){
-      return [
-        parseInt(clean[0] + clean[0], 16),
-        parseInt(clean[1] + clean[1], 16),
-        parseInt(clean[2] + clean[2], 16)
-      ];
-    }
-    if(clean.length === 6){
-      return [
-        parseInt(clean.slice(0, 2), 16),
-        parseInt(clean.slice(2, 4), 16),
-        parseInt(clean.slice(4, 6), 16)
-      ];
-    }
-    return null;
+  function teamInitials(name, abbr){
+    if((abbr || "").trim()) return abbr.trim().toUpperCase();
+    const words = (name || "?").replace(/[^\p{L}\p{N}\s]/gu, " ").trim().split(/\s+/).filter(Boolean);
+    return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] || "?").slice(0, 2)).toUpperCase();
   }
-
-  function rgbaFromHex(value, alpha, fallback){
-    const rgb = hexToRgb(value);
-    if(!rgb) return fallback;
-    return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`;
+  // The logo, or the team's letters when it has none or the file does not load
+  function teamMark(name, abbr, logoSrc){
+    const initials = ()=>{
+      const el = document.createElement("div");
+      const text = teamInitials(name, abbr);
+      el.className = "logo initials" + (text.length > 3 ? " long" : "");
+      el.textContent = text;
+      return el;
+    };
+    if(!logoSrc) return initials();
+    const img = document.createElement("img");
+    img.className = "logo";
+    img.alt = "";
+    img.src = logoSrc;
+    img.onerror = ()=> img.replaceWith(initials());
+    return img;
   }
-
-  // Tinting a background with a low-alpha copy of itself (the old approach)
-  // is invisible - pick a black or white overlay depending on how light the
-  // table background actually is, so the stripe always reads regardless of
-  // whether the configured theme is light or dark.
-  function rowStripeColor(primaryHex){
-    const rgb = hexToRgb(primaryHex);
-    if(!rgb) return "rgba(0,0,0,0.15)";
-    const [r, g, b] = rgb;
-    const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    return luminance > 0.5 ? "rgba(0,0,0,0.10)" : "rgba(255,255,255,0.10)";
-  }
-
-  async function applyColors(){
-    const kv = {};
-    (await read(`${GENERAL}/colors.txt`)).split(/\r?\n/).forEach(line=>{
-      const m = line.match(/^\s*([^=#]+)\s*=\s*(.+?)\s*$/);
-      if(m) kv[m[1].trim().toLowerCase()] = m[2].trim();
-    });
-    const primary = hex(kv.primary, "#0f1114");
-    const secondary = hex(kv.secondary, "#ffffff");
-    const tertiary = hex(kv.tertiary, "#55aaff");
-    const quaternary = hex(kv.quaternary, "#16191f");
-    const root = document.documentElement;
-    root.style.setProperty("--primary", primary);
-    root.style.setProperty("--secondary", secondary);
-    root.style.setProperty("--tertiary", tertiary);
-    root.style.setProperty("--quaternary", quaternary);
-    root.style.setProperty("--bg", primary);
-    root.style.setProperty("--panel", quaternary);
-    root.style.setProperty("--text", secondary);
-    root.style.setProperty("--accent", tertiary);
-    root.style.setProperty("--line", rgbaFromHex(secondary, 0.08, "rgba(255,255,255,0.08)"));
-    root.style.setProperty("--flash", rgbaFromHex(secondary, 0.3, "rgba(255,255,255,0.3)"));
-    root.style.setProperty("--row-bg", rowStripeColor(primary));
-  }
-
 
   function hasExtendedStats(rows){
     return (rows || []).some(row => row.played !== undefined && row.played !== null);
   }
 
-  // The fixed columns in canvas pixels (the team column takes what is left). Wide enough to spell out full words instead of
-  // abbreviations; they grow with the row scale so the columns stay proportional on a short single-group table.
-  function fixedColumns(showStatus, showExtended){
-    const cols = showExtended ? [60, 130, 85, 110, 95, 85, 150, 75, 120] : [60, 85, 95, 75, 120];
-    if(showStatus) cols.push(110);
-    return cols;
+  // The fixed columns in canvas pixels (the team column takes what is left), at row scale 1.
+  function fixedColumns(showExtended){
+    return showExtended ? [60, 70, 70, 70, 70, 80, 80, 90, 100] : [60, 80, 80, 90, 100];
   }
-
-  // The team column must keep at least this much (at row scale 1), or the names and logos disappear.
-  const TEAM_MIN = 340;   // a logo, its gap and about sixteen letters
-  // The width of a table's content on the 1920 px canvas: one table fills the frame, two tables sit side by side.
-  function availableWidth(isSingleTable){
-    return isSingleTable ? 1688 : 806;
-  }
-  // The fixed columns plus the gaps between all the columns (one gap of 16 px per fixed column; the team column is the other side of one).
-  function fixedWidth(showStatus, showExtended){
-    const cols = fixedColumns(showStatus, showExtended);
-    return cols.reduce((sum, n)=> sum + n, 0) + 16 * cols.length;
+  const TEAM_MIN = 340;   // the team column keeps at least this much: a logo, its gap and about sixteen letters
+  function availableWidth(isSingleTable){ return isSingleTable ? 1680 : 800; }
+  function fixedWidth(showExtended){
+    const cols = fixedColumns(showExtended);
+    return cols.reduce((sum, n)=> sum + n, 0) + 12 * cols.length;
   }
   // The long layout (played, drawn, for, against) only when it leaves room for the team.
-  function fitsExtended(showStatus, isSingleTable){
-    return fixedWidth(showStatus, true) + TEAM_MIN <= availableWidth(isSingleTable);
+  function fitsExtended(isSingleTable){
+    return fixedWidth(true) + TEAM_MIN <= availableWidth(isSingleTable);
   }
-
-  function gridColumns(showStatus, showExtended, rowScale){
-    const rs = rowScale || 1;
-    const px = n => `${Math.round(n * rs)}px`;
-    const fixed = fixedColumns(showStatus, showExtended).map(px);
-    // [rank, team, ...the rest]: the team column takes the free width
-    return [fixed[0], "1fr", ...fixed.slice(1)].join(" ");
+  // density < 1 narrows the number columns (and the rank) so a long team name gets their room
+  function gridColumns(showExtended, rowScale, density){
+    const k = (rowScale || 1) * (density || 1);
+    const fixed = fixedColumns(showExtended).map(n => `${Math.round(n * k)}px`);
+    return [fixed[0], "minmax(0, 1fr)", ...fixed.slice(1)].join(" ");
   }
-
-  // Few teams in the only table on screen -> grow rows (font/padding/logos,
-  // via the --rs CSS variable) instead of leaving a small table floating in
-  // a lot of empty space. Caps out at 2x so a 4-team stage doesn't get
-  // comically oversized text.
-  function computeRowScale(rowCount, isSingleTable, showStatus, showExtended){
+  // Few teams in the only table on screen: bigger rows instead of a small table in a lot of empty space (at most 2x).
+  function computeRowScale(rowCount, isSingleTable, showExtended){
     if(!isSingleTable) return 1;
     const byRows = Math.min(2, Math.max(1, 8 / Math.max(rowCount, 1)));
-    // never so large that the columns crowd the team column out (4 teams used to double the columns and leave no room for names)
-    const byWidth = availableWidth(true) / (fixedWidth(showStatus, showExtended) + TEAM_MIN);
+    const byWidth = availableWidth(true) / (fixedWidth(showExtended) + TEAM_MIN);
     return Math.max(1, Math.min(byRows, byWidth));
   }
 
-  function buildHeader(showStatus, showExtended, rowScale){
+  // Column labels as on the tournament page
+  function buildHeader(showExtended, rowScale){
     const header = document.createElement("div");
     header.className = "row header";
     const labels = showExtended
-      ? ["#","Team","Played","Won","Drawn","Lost","For","Against","+/-","Points"]
-      : ["#","Team","Won","Lost","+/-","Points"];
-    if(showStatus){
-      labels.push("Status");
-    }
-    const centered = ["#","Rank","Played","Won","Drawn","Lost","For","Against","+/-","Points","Status"];
+      ? ["#","Team","P","W","D","L","SF","SA","+/-","Pts"]
+      : ["#","Team","W","L","+/-","Pts"];
     labels.forEach(label=>{
       const div = document.createElement("div");
-      div.className = "cell";
-      if(centered.includes(label)){
-        div.classList.add("center");
-      }
+      div.className = "cell" + (label === "Team" ? "" : " center");
       div.textContent = label;
       header.appendChild(div);
     });
-    header.style.gridTemplateColumns = gridColumns(showStatus, showExtended, rowScale);
+    header.style.gridTemplateColumns = gridColumns(showExtended, rowScale);
     return header;
-  }
-
-  function statClass(value){
-    const n = Number(value) || 0;
-    if(n > 0) return "stat-pos";
-    if(n < 0) return "stat-neg";
-    return "";
   }
 
   function normalizeGroups(data){
@@ -289,47 +215,33 @@ body.leaving       .canvas { transform: translateY(32px); opacity: 0; }
         rows: Array.isArray(group.rows) ? group.rows : []
       }));
     }
-    return [{
-      key: "group_1",
-      name: "",
-      rows: Array.isArray(data.rows) ? data.rows : []
-    }];
+    return [{ key: "group_1", name: "", rows: Array.isArray(data.rows) ? data.rows : [] }];
   }
 
   function rowKey(row, index){
-    const team = getTeamName(row);
-    const abbr = getAbbr(row);
-    const logo = getLogoPath(row);
-    return team || abbr || logo || String(index);
+    return getTeamName(row) || getAbbr(row) || getLogoPath(row) || String(index);
   }
 
-
   function render(data){
-    const title = document.getElementById("title");
-    const subtitle = document.getElementById("subtitle");
-    title.textContent = data.title || "Standings";
-    subtitle.textContent = data.subtitle || "";
+    document.getElementById("title").textContent = data.title || "Standings";
+    document.getElementById("subtitle").textContent = data.subtitle || "";
 
     const groups = normalizeGroups(data);
     const displayGroup = data.display_group || data.displayGroup || "__all__";
     let activeGroups = groups;
     if(displayGroup && displayGroup !== "__all__"){
       const match = groups.find(group=>group.key === displayGroup || group.name === displayGroup);
-      if(match){
-        activeGroups = [match];
-      }else if(groups.length){
-        activeGroups = [groups[0]];
-      }
+      activeGroups = match ? [match] : groups.slice(0, 1);
     }
 
     const tablesWrap = document.getElementById("tables");
     tablesWrap.innerHTML = "";
     tablesWrap.className = "tables";
+    tablesWrap.style.gridTemplateColumns = "";
     const overlay = document.getElementById("overlay");
-    if(overlay){
-      overlay.style.setProperty("--ui-scale", "1");
-    }
-    if(activeGroups.length === 1){
+    overlay.style.setProperty("--ui-scale", "1");
+    const isSingleTable = activeGroups.length === 1;
+    if(isSingleTable){
       tablesWrap.classList.add("single");
     }else{
       tablesWrap.classList.add("multi");
@@ -337,45 +249,34 @@ body.leaving       .canvas { transform: translateY(32px); opacity: 0; }
     }
 
     const previousGroups = new Map();
-    if(previous){
-      normalizeGroups(previous).forEach(group=>{
-        previousGroups.set(group.key, group);
-      });
-    }
-
-    const showGroupTitles = activeGroups.length > 1;
+    if(previous) normalizeGroups(previous).forEach(group=> previousGroups.set(group.key, group));
 
     activeGroups.forEach((group, groupIndex)=>{
       const rows = group.rows || [];
-      const minRows = 4;
       const displayRows = rows.slice();
-      while(displayRows.length < minRows){
-        displayRows.push({ __placeholder: true });
-      }
-      const showStatus = rows.some(row=>String(row.status || "").trim());
-      const isSingleTable = activeGroups.length === 1;
-      const showExtended = hasExtendedStats(rows) && fitsExtended(showStatus, isSingleTable);
-      const rowScale = computeRowScale(displayRows.length, isSingleTable, showStatus, showExtended);
+      while(displayRows.length < 4) displayRows.push({ __placeholder: true });
+      const showExtended = hasExtendedStats(rows) && fitsExtended(isSingleTable);
+      const rowScale = computeRowScale(displayRows.length, isSingleTable, showExtended);
 
       const table = document.createElement("div");
       table.className = "table";
       table.style.setProperty("--rs", rowScale.toFixed(3));
-
+      table._layout = { showExtended, rowScale };
       const scaleWrap = document.createElement("div");
       scaleWrap.className = "table-scale";
-
       const inner = document.createElement("div");
       inner.className = "table-inner";
 
-      if(showGroupTitles){
+      // Every table is a card with its name on top, as on the tournament page; one table without a name has none.
+      const groupName = group.name || (isSingleTable ? "" : `Group ${groupIndex + 1}`);
+      if(groupName){
         const groupTitle = document.createElement("div");
         groupTitle.className = "group-title";
-        groupTitle.textContent = group.name || `Group ${groupIndex + 1}`;
+        groupTitle.textContent = groupName;
         inner.appendChild(groupTitle);
       }
 
-      inner.appendChild(buildHeader(showStatus, showExtended, rowScale));
-
+      inner.appendChild(buildHeader(showExtended, rowScale));
       const rowsWrap = document.createElement("div");
       rowsWrap.className = "rows";
       inner.appendChild(rowsWrap);
@@ -385,172 +286,134 @@ body.leaving       .canvas { transform: translateY(32px); opacity: 0; }
       const prevRows = new Map();
       const prevOrder = new Map();
       const prevGroup = previousGroups.get(group.key);
-      if(prevGroup && prevGroup.rows){
-        prevGroup.rows.forEach((row, idx)=>{
-          prevRows.set(rowKey(row, idx), row);
-          prevOrder.set(rowKey(row, idx), idx);
-        });
-      }
+      (prevGroup?.rows || []).forEach((row, idx)=>{
+        prevRows.set(rowKey(row, idx), row);
+        prevOrder.set(rowKey(row, idx), idx);
+      });
 
       displayRows.forEach((row, idx)=>{
-      const isPlaceholder = Boolean(row.__placeholder);
-      const key = rowKey(row, idx);
-      const prev = isPlaceholder ? null : prevRows.get(key);
-      const changed = prev && (
-        (getTeamName(prev) !== getTeamName(row)) ||
-        (getLogoPath(prev) !== getLogoPath(row)) ||
-        ((prev.wins ?? 0) !== (row.wins ?? 0)) ||
-        ((prev.losses ?? 0) !== (row.losses ?? 0)) ||
-        ((prev.map_diff ?? 0) !== (row.map_diff ?? 0)) ||
-        ((prev.points ?? 0) !== (row.points ?? 0)) ||
-        ((prev.status ?? "") !== (row.status ?? "")) ||
-        ((prev.played ?? 0) !== (row.played ?? 0)) ||
-        ((prev.draws ?? 0) !== (row.draws ?? 0)) ||
-        ((prev.sf ?? 0) !== (row.sf ?? 0)) ||
-        ((prev.sa ?? 0) !== (row.sa ?? 0))
-      );
+        const isPlaceholder = Boolean(row.__placeholder);
+        const key = rowKey(row, idx);
+        const prev = isPlaceholder ? null : prevRows.get(key);
+        const differs = f => prev && ((prev[f] ?? 0) !== (row[f] ?? 0));
+        const changed = prev && (
+          getTeamName(prev) !== getTeamName(row) || getLogoPath(prev) !== getLogoPath(row) ||
+          (prev.status ?? "") !== (row.status ?? "") ||
+          ["wins","losses","map_diff","points","played","draws","sf","sa"].some(differs)
+        );
+        const moved = !isPlaceholder && prevOrder.has(key) && prevOrder.get(key) !== idx;
+        const status = String(row.status || "").trim().toLowerCase();
 
-      const moved = !isPlaceholder && prevOrder.has(key) && prevOrder.get(key) !== idx;
-      const rankNum = isPlaceholder ? 0 : (row.rank || idx + 1);
+        const rowEl = document.createElement("div");
+        rowEl.className = "row body"
+          + (isPlaceholder ? " placeholder" : "")
+          + (status === "qualified" ? " through" : status === "eliminated" ? " eliminated" : "")
+          + ((changed || moved) ? " flash" : "");
+        rowEl.style.gridTemplateColumns = gridColumns(showExtended, rowScale);
 
-      const rowEl = document.createElement("div");
-      rowEl.className = `row body${isPlaceholder ? " placeholder" : ""}` + ((changed || moved) ? " flash" : "");
-      rowEl.style.gridTemplateColumns = gridColumns(showStatus, showExtended, rowScale);
+        const cell = (text, cls, field)=>{
+          const div = document.createElement("div");
+          div.className = "cell center" + (cls ? ` ${cls}` : "");
+          div.textContent = isPlaceholder ? "" : text;
+          if(field && differs(field)) div.classList.add("flash-cell");
+          rowEl.appendChild(div);
+        };
 
-      const rank = document.createElement("div");
-      rank.className = "cell rank center";
-      rank.textContent = isPlaceholder ? "" : rankNum;
-      rowEl.appendChild(rank);
+        cell(row.rank || idx + 1, "rank");
 
-      const team = document.createElement("div");
-      team.className = "cell team";
-      const logo = document.createElement("div");
-      logo.className = "logo";
-      const logoPath = logoUrlWithCache(getLogoPath(row), prev ? getLogoPath(prev) : "");
-      if(logoPath && !isPlaceholder){
-        logo.style.backgroundImage = `url('${logoPath}')`;
-      }
-
-      const teamName = getTeamName(row);
-      const name = document.createElement("div");
-      name.textContent = isPlaceholder ? "" : teamName;
-      name.className = "team-name" + ((!isPlaceholder && changed) ? " flash-cell" : "");
-      team.appendChild(logo);
-      team.appendChild(name);
-      rowEl.appendChild(team);
-
-      if(showExtended){
-        const played = document.createElement("div");
-        played.className = "cell center";
-        played.textContent = isPlaceholder ? "" : (row.played ?? 0);
-        if(prev && prev.played !== row.played) played.classList.add("flash-cell");
-        rowEl.appendChild(played);
-      }
-
-      const w = document.createElement("div");
-      w.className = "cell center";
-      w.textContent = isPlaceholder ? "" : (row.wins ?? 0);
-      if(prev && prev.wins !== row.wins) w.classList.add("flash-cell");
-      rowEl.appendChild(w);
-
-      if(showExtended){
-        const draws = document.createElement("div");
-        draws.className = "cell center";
-        draws.textContent = isPlaceholder ? "" : (row.draws ?? 0);
-        if(prev && prev.draws !== row.draws) draws.classList.add("flash-cell");
-        rowEl.appendChild(draws);
-      }
-
-      const l = document.createElement("div");
-      l.className = "cell center";
-      l.textContent = isPlaceholder ? "" : (row.losses ?? 0);
-      if(prev && prev.losses !== row.losses) l.classList.add("flash-cell");
-      rowEl.appendChild(l);
-
-      if(showExtended){
-        const sf = document.createElement("div");
-        sf.className = "cell center";
-        sf.textContent = isPlaceholder ? "" : (row.sf ?? 0);
-        if(prev && prev.sf !== row.sf) sf.classList.add("flash-cell");
-        rowEl.appendChild(sf);
-
-        const sa = document.createElement("div");
-        sa.className = "cell center";
-        sa.textContent = isPlaceholder ? "" : (row.sa ?? 0);
-        if(prev && prev.sa !== row.sa) sa.classList.add("flash-cell");
-        rowEl.appendChild(sa);
-      }
-
-      const md = document.createElement("div");
-      const diffVal = row.map_diff ?? 0;
-      md.className = "cell center" + (isPlaceholder ? "" : ` ${statClass(diffVal)}`);
-      md.textContent = isPlaceholder ? "" : (diffVal > 0 ? `+${diffVal}` : `${diffVal}`);
-      if(prev && prev.map_diff !== row.map_diff) md.classList.add("flash-cell");
-      rowEl.appendChild(md);
-
-      const points = document.createElement("div");
-      points.className = "cell center";
-      points.textContent = isPlaceholder ? "" : (row.points ?? 0);
-      if(prev && prev.points !== row.points) points.classList.add("flash-cell");
-      rowEl.appendChild(points);
-
-      if(showStatus){
-        const status = document.createElement("div");
-        status.className = "cell status center";
-        if(row.status && !isPlaceholder){
-          status.textContent = row.status;
-          status.classList.add(row.status);
+        const team = document.createElement("div");
+        team.className = "cell team";
+        if(!isPlaceholder){
+          const name = getTeamName(row);
+          team.style.setProperty("--tc-hue", teamHue(name));
+          team.appendChild(teamMark(name, getAbbr(row), logoUrlWithCache(getLogoPath(row), prev ? getLogoPath(prev) : "")));
+          const nameEl = document.createElement("div");
+          nameEl.className = "team-name" + (changed ? " flash-cell" : "");
+          nameEl.textContent = name;
+          team.appendChild(nameEl);
         }
-        rowEl.appendChild(status);
-      }
+        rowEl.appendChild(team);
 
-      rowsWrap.appendChild(rowEl);
-    });
+        if(showExtended) cell(row.played ?? 0, "", "played");
+        cell(row.wins ?? 0, "", "wins");
+        if(showExtended) cell(row.draws ?? 0, "", "draws");
+        cell(row.losses ?? 0, "", "losses");
+        if(showExtended){
+          cell(row.sf ?? 0, "dim", "sf");
+          cell(row.sa ?? 0, "dim", "sa");
+        }
+        const diff = Number(row.map_diff ?? 0) || 0;
+        cell(diff > 0 ? `+${diff}` : `${diff}`, diff > 0 ? "pos" : diff < 0 ? "neg" : "dim", "map_diff");
+        cell(row.points ?? 0, "pts", "points");
+
+        rowsWrap.appendChild(rowEl);
+      });
+
+      if(rows.some(row => String(row.status || "").trim().toLowerCase() === "qualified")){
+        const legend = document.createElement("div");
+        legend.className = "legend";
+        legend.innerHTML = "<span></span>Advances to the next stage";
+        inner.appendChild(legend);
+      }
 
       tablesWrap.appendChild(table);
     });
 
     requestAnimationFrame(()=>{
+      // A name cut short in a table: that table is set a little tighter, step by step, until every name fits (narrower number
+      // columns and gaps, then a slightly smaller name, then the condensed font). Past the last step a name ends in "…".
+      const DENSITY_STEPS = [
+        { cd: 0.85, nf: 1 },
+        { cd: 0.72, nf: 0.94 },
+        { cd: 0.64, nf: 0.9, condensed: true },
+        { cd: 0.58, nf: 0.86, condensed: true },
+      ];
+      document.querySelectorAll(".table").forEach(table=>{
+        const names = [...table.querySelectorAll(".team-name")];
+        const cut = ()=> names.some(el => el.scrollWidth > el.clientWidth + 1);
+        const { showExtended, rowScale } = table._layout || {};
+        for(const step of DENSITY_STEPS){
+          if(!cut()) break;
+          table.style.setProperty("--cd", step.cd);
+          table.style.setProperty("--nf", step.nf);
+          table.classList.toggle("condensed", !!step.condensed);
+          table.querySelectorAll(".row").forEach(r=>{ r.style.gridTemplateColumns = gridColumns(showExtended, rowScale, step.cd); });
+        }
+      });
+      const fits = [];
       document.querySelectorAll(".table").forEach(table=>{
         const scaleWrap = table.querySelector(".table-scale");
         const inner = scaleWrap ? scaleWrap.firstElementChild : null;
         if(!scaleWrap || !inner) return;
-
         scaleWrap.style.transform = "scale(1)";
         scaleWrap.style.width = "100%";
         scaleWrap.style.height = "100%";
-
         const styles = getComputedStyle(table);
-        const padX = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
-        const padY = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
-        const availableWidth = table.clientWidth - padX;
-        const availableHeight = table.clientHeight - padY;
-        const contentWidth = inner.scrollWidth;
-        const contentHeight = inner.scrollHeight;
-
-        if(availableWidth > 0 && availableHeight > 0 && contentWidth > 0 && contentHeight > 0){
-          const scale = Math.min(availableWidth / contentWidth, availableHeight / contentHeight, 1);
-          scaleWrap.style.transform = `scale(${scale.toFixed(3)})`;
-          scaleWrap.style.width = `${(100 / scale).toFixed(3)}%`;
-          scaleWrap.style.height = `${(100 / scale).toFixed(3)}%`;
+        const availW = table.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
+        const availH = table.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom);
+        const contentW = inner.scrollWidth;
+        const contentH = inner.scrollHeight;
+        if(availW > 0 && availH > 0 && contentW > 0 && contentH > 0){
+          fits.push({ scaleWrap, scale: Math.min(availW / contentW, availH / contentH, 1) });
         }
+      });
+      // Every table is shrunk as much as the one that needs it most, so the cards keep the same text size side by side.
+      const shared = Math.min(1, ...fits.map(f => f.scale));
+      fits.forEach(({ scaleWrap })=>{
+        scaleWrap.style.transform = `scale(${shared.toFixed(3)})`;
+        scaleWrap.style.width = `${(100 / shared).toFixed(3)}%`;
+        scaleWrap.style.height = `${(100 / shared).toFixed(3)}%`;
       });
 
       const frame = document.querySelector(".frame");
-      const availableHeight = frame ? frame.clientHeight : 0;
-      const availableWidth = frame ? frame.clientWidth : 0;
-      const contentHeight = frame ? frame.scrollHeight : 0;
-      const contentWidth = frame ? frame.scrollWidth : 0;
-      if(availableHeight > 0 && contentHeight > 0 && availableWidth > 0 && contentWidth > 0){
+      const availH = frame ? frame.clientHeight : 0;
+      const availW = frame ? frame.clientWidth : 0;
+      const contentH = frame ? frame.scrollHeight : 0;
+      const contentW = frame ? frame.scrollWidth : 0;
+      if(availH > 0 && contentH > 0 && availW > 0 && contentW > 0){
         const maxScale = activeGroups.length === 1 ? 3 : 1;
-        const scale = Math.min(
-          availableHeight / contentHeight,
-          availableWidth / contentWidth,
-          maxScale
-        );
-        if(overlay){
-          overlay.style.setProperty("--ui-scale", scale.toFixed(3));
-        }
+        const scale = Math.min(availH / contentH, availW / contentW, maxScale);
+        overlay.style.setProperty("--ui-scale", scale.toFixed(3));
       }
     });
     previous = data;
@@ -558,8 +421,7 @@ body.leaving       .canvas { transform: translateY(32px); opacity: 0; }
 
   async function load(){
     try{
-      const data = await SOW.readJSON(STANDINGS_JSON);
-      render(data);
+      render(await SOW.readJSON(STANDINGS_JSON));
     }catch(e){
       // ignore
     }
@@ -571,14 +433,14 @@ body.leaving       .canvas { transform: translateY(32px); opacity: 0; }
       es.onmessage=async ev=>{
         try{
           const d=JSON.parse(ev.data||"{}"); const ch=Array.isArray(d.changed)?d.changed:[];
-          if(ch.some(k=>k==="general.colors")) await applyColors();
           if(ch.some(k=>k==="standings")) await load();
         }catch{}
       };
     }catch{}
   }
 
-  applyColors();
+  // Draw again once the fonts are in: the scale is measured from the text.
+  document.fonts.ready.then(()=>{ if(previous) render(previous); });
   load();
   startSSE();
 
