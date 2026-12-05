@@ -28,6 +28,14 @@ public sealed record LinkApplyResult(AppState State, IReadOnlyDictionary<string,
 /// </summary>
 public static class MatchLinkMapper
 {
+    private static readonly Regex TrailingBestOf = new(@"\s*[–—-]\s*BO\s*\d+\s*$", RegexOptions.IgnoreCase);
+
+    /// <summary>
+    /// SOWDraft's status text ends with the series length ("… – Final – BO3"); the scoreboard already says "First to N", so it is left out.
+    /// </summary>
+    public static string StatusWithoutBestOf(string? text) =>
+        string.IsNullOrWhiteSpace(text) ? "" : TrailingBestOf.Replace(text.Trim(), "").Trim();
+
     private static readonly Regex HexColour = new("^#[0-9a-fA-F]{6}$", RegexOptions.Compiled);
 
     public static LinkApplyResult Apply(AppState state, TournamentSnapshot snapshot, string matchId, LinkApplyOptions options,
@@ -183,8 +191,8 @@ public static class MatchLinkMapper
             general = general with { MapsCount = count, FirstTo = count };
         if (snapshot.Live is { } played && played.Maps.Count > general.MapsCount)
             warnings.Add($"The series has {played.Maps.Count} maps but the format bar shows {general.MapsCount}.");
-        if (!string.IsNullOrWhiteSpace(match.StatusText) && Changed("general.status", match.StatusText, out _))
-            general = general with { StatusText = match.StatusText };
+        if (StatusWithoutBestOf(match.StatusText) is { Length: > 0 } status && Changed("general.status", status, out _))
+            general = general with { StatusText = status };
         // The short line is just the tournament's name.
         if (!string.IsNullOrWhiteSpace(snapshot.Name) && Changed("general.short_status", snapshot.Name.Trim(), out _))
             general = general with { ShortStatusText = snapshot.Name.Trim() };

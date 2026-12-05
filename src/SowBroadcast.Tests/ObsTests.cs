@@ -512,8 +512,36 @@ public sealed class ObsSceneCollectionTests
         Assert.Equal("http://127.0.0.1:8330/HTML/team.html?side=2", Setting("HTML Team 2 Roster", "url"));
         Assert.Equal("http://127.0.0.1:8330/HTML/MapDraft.html", Setting("HTML MapDraft", "url"));
         Assert.Equal("http://127.0.0.1:8330/HTML/transition.html", Setting("HTML Transition Blank Screen", "url"));   // had a dead address
-        Assert.Equal("1080", Setting("HTML Team 2 Roster", "height"));
+        Assert.Equal("1440", Setting("HTML Team 2 Roster", "height"));   // the canvas size: the page scales itself (sow-data.js)
         Assert.Equal("", Setting("Caster1NDI", "ndi_source_name"));
+    }
+
+    [Fact]
+    public void Browser_sources_are_as_big_as_the_canvas_and_shown_without_stretching()
+    {
+        var root = JsonDocument.Parse(Build("http://127.0.0.1:8324/")).RootElement;
+        var sources = root.GetProperty("sources").EnumerateArray().ToArray();
+        var browser = sources.Where(s => s.GetProperty("id").GetString() == "browser_source").ToArray();
+        Assert.NotEmpty(browser);
+        foreach (var source in browser)
+        {
+            Assert.Equal(2560, source.GetProperty("settings").GetProperty("width").GetInt32());
+            Assert.Equal(1440, source.GetProperty("settings").GetProperty("height").GetInt32());
+        }
+        var names = browser.Select(s => s.GetProperty("name").GetString()).ToHashSet();
+        var shown = 0;
+        foreach (var container in sources.Concat(root.GetProperty("groups").EnumerateArray()))
+        {
+            if (!container.GetProperty("settings").TryGetProperty("items", out var items)) continue;
+            foreach (var item in items.EnumerateArray().Where(i => names.Contains(i.GetProperty("name").GetString())))
+            {
+                if (item.TryGetProperty("bounds_type", out var bounds) && bounds.GetInt32() != 0) continue;
+                Assert.Equal(1.0, item.GetProperty("scale").GetProperty("x").GetDouble(), 4);
+                Assert.Equal(1.0, item.GetProperty("scale").GetProperty("y").GetDouble(), 4);
+                shown++;
+            }
+        }
+        Assert.True(shown > 30);
     }
 
     [Fact]

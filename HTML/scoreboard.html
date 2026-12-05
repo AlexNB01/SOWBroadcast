@@ -84,10 +84,13 @@
     padding:0 10px; border-left:1px solid var(--line); border-right:1px solid var(--line);
   }
   .ban.has-ban{ display:flex; }
+  /* "BAN" spans the portrait's width: its three letters are spread edge to edge */
   .ban .tag{
-    font:700 9px/1 'Rajdhani',sans-serif; letter-spacing:1.2px;
+    width:30px; display:flex; justify-content:space-between;
+    font:700 16px/.8 'Rajdhani',sans-serif;
     color:#fff; text-transform:uppercase;
   }
+  .ban .tag i{ font-style:normal; }
   .ban .portrait{
     width:30px; height:30px; border-radius:4px; background:var(--bar-2);
     background-size:cover; background-position:center; background-repeat:no-repeat;
@@ -124,15 +127,15 @@
      its mode icon + name once picked, or "TBD" (plain text, no icon)
      while that slot's map hasn't been chosen yet in the GUI. */
   .mapsrow{
-    position:fixed; top:10px; right:43px; width:525px; height:28px; z-index:2;
+    position:fixed; top:6px; right:43px; width:525px; height:38px; z-index:2;
     display:flex; align-items:center; justify-content:space-evenly;
     background:var(--bar); border-radius:0 0 6px 6px;
     box-shadow:0 6px 14px rgba(0,0,0,.35);
     padding:0 0px;
   }
   .mapsrow .mitem{
-    display:flex; align-items:center; gap:6px; min-width:0;
-    font:700 12px/1 'Rajdhani',sans-serif; letter-spacing:.4px; text-transform:uppercase; color:#fff;
+    display:flex; align-items:center; gap:7px; min-width:0;
+    font:700 16px/1 'Rajdhani',sans-serif; letter-spacing:.4px; text-transform:uppercase; color:#fff;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   .mapsrow .mitem.tbd{ color:var(--muted); font-weight:600; }
@@ -141,21 +144,21 @@
   .mapsrow .mitem.played{ color:var(--muted); }
   .mapsrow .mitem.played .micon{ opacity:.6; }
   .mapsrow .micon{
-    flex:0 0 14px; width:14px; height:14px;
+    flex:0 0 18px; width:18px; height:18px;
     background-size:contain; background-repeat:no-repeat; background-position:center;
   }
-  .mapsrow .msep{ flex:0 0 auto; width:1px; height:14px; background:var(--line); }
+  .mapsrow .msep{ flex:0 0 auto; width:1px; height:18px; background:var(--line); }
 
   /* Tournament-name strip, mirroring .mapsrow but above the left team's
      card. Hidden entirely (not just empty) when Status text is blank in
      the GUI, so no empty gray bar floats above the card. */
   .statusrow{
-    display:none; position:fixed; top:10px; left:43px; width:max-content; max-width:525px; height:28px; z-index:2;
+    display:none; position:fixed; top:6px; left:43px; width:max-content; max-width:525px; height:38px; z-index:2;
     align-items:center; justify-content:center;
     background:var(--bar); border-radius:0 0 6px 6px;
     box-shadow:0 6px 14px rgba(0,0,0,.35);
-    font:700 12px/1 'Rajdhani',sans-serif; letter-spacing:1px; text-transform:uppercase; color:#fff;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 16px;
+    font:700 16px/1 'Rajdhani',sans-serif; letter-spacing:1px; text-transform:uppercase; color:#fff;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 20px;
   }
   .statusrow.show{ display:flex; }
 
@@ -171,7 +174,7 @@
   <div class="card left" id="t1card">
     <div class="flag" id="t1logo"></div>
     <div class="name" id="t1name">TEAM 1</div>
-    <div class="ban" id="t1ban"><span class="tag">Ban</span><div class="portrait" id="t1banimg"></div></div>
+    <div class="ban" id="t1ban"><span class="tag"><i>B</i><i>A</i><i>N</i></span><div class="portrait" id="t1banimg"></div></div>
     <div class="score" id="t1score">0</div>
   </div>
 
@@ -187,7 +190,7 @@
 
   <div class="card right" id="t2card">
     <div class="score" id="t2score">0</div>
-    <div class="ban" id="t2ban"><span class="tag">Ban</span><div class="portrait" id="t2banimg"></div></div>
+    <div class="ban" id="t2ban"><span class="tag"><i>B</i><i>A</i><i>N</i></span><div class="portrait" id="t2banimg"></div></div>
     <div class="name" id="t2name">TEAM 2</div>
     <div class="flag" id="t2logo"></div>
   </div>

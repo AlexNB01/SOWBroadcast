@@ -11,6 +11,7 @@
     SOW.events()                                         like new EventSource("/events"), but onmessage runs after the state is fresh
     SOW.timerSeconds()                                   whole seconds left on the waiting-screen countdown (counted from its end time)
     SOW.state()                                          the raw state, when it is loaded
+    SOW.scale() / SOW.rect(el)                           the page's scale to its browser source, and a box in the page's own pixels
 
   The path -> value rules are in virtualFile() below; tools/overlay-data.test.mjs checks them against the files the program used to write.
 */
@@ -273,23 +274,48 @@
 
   window.SOW = SOW;
 
-  // ---- ?preview: one overlay on a checkerboard, scaled to the browser window (the program's Preview menu) ------
-  // Only for looking at an overlay outside OBS; OBS never adds ?preview, so nothing changes there.
-  if (typeof location !== "undefined" && typeof document !== "undefined" && /[?&]preview(=|&|$)/.test(location.search)) {
+  // ---- size: every overlay is laid out at 1920x1080 and drawn at the size of its browser source ----------------
+  // An OBS browser source of 2560x1440 (a 1440p canvas) gets the page scaled by 4/3 here: text, lines and shapes are
+  // drawn sharp at that size instead of OBS stretching a 1080p picture. At 1920x1080 nothing is done. With ?preview the
+  // page also sits centred on a checkerboard, scaled to the browser window (the program's Preview menu; OBS never adds it).
+  //   SOW.scale()   how much the page is scaled (1 at 1920x1080)
+  //   SOW.rect(el)  el.getBoundingClientRect() in the page's own 1920x1080 pixels (what CSS positions and sizes use)
+  var pageScale = 1, pageX = 0, pageY = 0;
+  SOW.scale = function () { return pageScale; };
+  SOW.rect = function (el) {
+    var r = el.getBoundingClientRect();
+    var left = (r.left - pageX) / pageScale, top = (r.top - pageY) / pageScale;
+    var width = r.width / pageScale, height = r.height / pageScale;
+    return { left: left, top: top, right: left + width, bottom: top + height, width: width, height: height, x: left, y: top };
+  };
+
+  if (typeof location !== "undefined" && typeof document !== "undefined") {
+    var preview = /[?&]preview(=|&|$)/.test(location.search);
+    var sized = false;
     var style = document.createElement("style");
     style.textContent =
-      "html{overflow:hidden!important;width:100%!important;height:100%!important;" +
-      "background:conic-gradient(#3a3f4d 25%,#2b2f3b 0 50%,#3a3f4d 0 75%,#2b2f3b 0) 0 0/24px 24px!important}" +
-      "body{position:absolute!important;left:0!important;top:0!important;transform-origin:0 0!important}";
+      "html.sow-scaled{overflow:hidden!important;width:100%!important;height:100%!important" +
+      (preview ? ";background:conic-gradient(#3a3f4d 25%,#2b2f3b 0 50%,#3a3f4d 0 75%,#2b2f3b 0) 0 0/24px 24px!important" : "") + "}" +
+      "html.sow-scaled body{position:absolute!important;left:0!important;top:0!important;margin:0!important;" +
+      "width:1920px!important;height:1080px!important;transform-origin:0 0!important}";
     (document.head || document.documentElement).appendChild(style);
 
     var fit = function () {
       if (!document.body) return;
-      var scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-      var x = (window.innerWidth - 1920 * scale) / 2, y = (window.innerHeight - 1080 * scale) / 2;
-      document.body.style.transform = "translate(" + x + "px," + y + "px) scale(" + scale + ")";
+      var w = window.innerWidth, h = window.innerHeight;
+      if (!w || !h) return;
+      var scale = Math.min(w / 1920, h / 1080);
+      var x = (w - 1920 * scale) / 2, y = (h - 1080 * scale) / 2;
+      var scaled = preview || Math.abs(scale - 1) > 0.001 || Math.abs(x) > 0.5 || Math.abs(y) > 0.5;
+      if (!scaled) { scale = 1; x = 0; y = 0; }
+      var changed = scale !== pageScale || x !== pageX || y !== pageY || scaled !== sized;
+      pageScale = scale; pageX = x; pageY = y; sized = scaled;
+      document.documentElement.classList.toggle("sow-scaled", scaled);
+      document.body.style.transform = scaled ? "translate(" + x + "px," + y + "px) scale(" + scale + ")" : "";
+      // pages that measure themselves (name fitting, the bracket's lines) look again at the new size
+      if (changed) window.dispatchEvent(new CustomEvent("sow-scale", { detail: { scale: scale } }));
     };
     window.addEventListener("resize", fit);
-    document.addEventListener("DOMContentLoaded", fit);
+    if (document.body) fit(); else document.addEventListener("DOMContentLoaded", fit);
   }
 })();

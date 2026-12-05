@@ -125,8 +125,8 @@ public static class ObsSceneCollection
             {
                 case "browser_source":
                     settings["url"] = $"{baseUrl}/HTML/{PageOf(settings["url"]!.GetValue<string>())}";
-                    settings["width"] = 1920;
-                    settings["height"] = 1080;
+                    settings["width"] = (int)CanvasWidth;
+                    settings["height"] = (int)CanvasHeight;
                     break;
                 case "ndi_source":
                     settings["ndi_source_name"] = "";
@@ -141,6 +141,7 @@ public static class ObsSceneCollection
             if (dropped.Contains(sources[i]!["name"]!.GetValue<string>())) sources.RemoveAt(i);
 
         UseBackgroundPage(sources, baseUrl);
+        BrowserSourcesAtCanvasSize(sources, groups);
 
         ApplyCameraLayout(sources, groups);
 
@@ -193,8 +194,8 @@ public static class ObsSceneCollection
         colour["settings"] = new JsonObject
         {
             ["url"] = $"{baseUrl}/HTML/background.html",
-            ["width"] = 1920,
-            ["height"] = 1080,
+            ["width"] = (int)CanvasWidth,
+            ["height"] = (int)CanvasHeight,
             ["shutdown"] = false,
             ["restart_when_active"] = false,
         };
@@ -204,11 +205,36 @@ public static class ObsSceneCollection
                     if (item["name"]!.GetValue<string>() == oldName) item["name"] = BackgroundSource;
     }
 
+    // ---- size ---------------------------------------------------------------------------------------------------
+    // The browser sources are as big as the canvas (2560x1440), so OBS shows them 1:1: the pages lay themselves out at 1920x1080 and scale
+    // themselves to the source (HTML/sow-data.js), drawing text and lines sharp at 1440p. The old collection had 1920x1080 sources scaled
+    // by 4/3 in every scene, which stretched a 1080p picture. Items sized by a bounding box are left as they are.
+
+    private static void BrowserSourcesAtCanvasSize(JsonArray sources, JsonArray groups)
+    {
+        var browser = sources.Select(s => s!.AsObject()).Where(s => s["id"]!.GetValue<string>() == "browser_source")
+            .Select(s => s["name"]!.GetValue<string>()).ToHashSet();
+        foreach (var container in sources.Concat(groups).Select(c => c!.AsObject()))
+        {
+            if (container["settings"]!["items"] is not JsonArray items) continue;
+            foreach (var item in items.Select(i => i!.AsObject()))
+            {
+                if (!browser.Contains(item["name"]!.GetValue<string>())) continue;
+                if ((item["bounds_type"]?.GetValue<int>() ?? 0) != 0) continue;
+                var scale = item["scale"]!.AsObject();
+                var x = scale["x"]!.GetValue<double>() / PageScale;
+                var y = scale["y"]!.GetValue<double>() / PageScale;
+                item["scale"] = Point(Math.Abs(x - 1) < 1e-4 ? 1 : x, Math.Abs(y - 1) < 1e-4 ? 1 : y);
+                // scale_rel (OBS 31: the size relative to the canvas) stays: the item covers the same part of the canvas as before
+            }
+        }
+    }
+
     // ---- cameras ------------------------------------------------------------------------------------------
     // The camera scenes ("=> Caster 1 NDI Framing", ...) hold nothing but the NDI source, stretched over the whole canvas, so a camera is a
     // full 16:9 picture wherever it is used. The scenes that use them (single camera, duo row, trio row) place and crop that picture
-    // into the camera windows of their overlay pages. The pages are 1920x1080 CSS pixels shown at 4/3 on the 2560x1440 canvas the collection
-    // is made for (the base resolution of the producers' OBS profiles; the browser sources are scaled by 4/3 for the same reason).
+    // into the camera windows of their overlay pages. The pages are 1920x1080 CSS pixels drawn at 4/3 on the 2560x1440 canvas the collection
+    // is made for (the base resolution of the producers' OBS profiles; the pages scale themselves to their 2560x1440 browser sources).
 
     private const double CanvasWidth = 2560, CanvasHeight = 1440;
     private const double PageScale = CanvasWidth / 1920.0;

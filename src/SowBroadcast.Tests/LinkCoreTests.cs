@@ -466,7 +466,7 @@ public sealed class MatchLinkMapperTests
     {
         var result = MatchLinkMapper.Apply(Blank(), WithStatusText(LinkFixtures.Snapshot(), "Cup – Final – BO5"), "m1", Options(), NoHistory);
 
-        Assert.Equal("Cup – Final – BO5", result.State.General.StatusText);
+        Assert.Equal("Cup – Final", result.State.General.StatusText);
     }
 
     [Fact]
@@ -496,7 +496,7 @@ public sealed class MatchLinkMapperTests
         var none = MatchLinkMapper.Apply(Blank() with { General = Blank().General with { StatusText = "Kept" } }, WithStatusText(LinkFixtures.Snapshot(), null), "m1", Options(), NoHistory);
 
         Assert.Equal("My own line", same.State.General.StatusText);
-        Assert.Equal("Cup – Semifinals – BO5", changed.State.General.StatusText);
+        Assert.Equal("Cup – Semifinals", changed.State.General.StatusText);
         Assert.Equal("Kept", none.State.General.StatusText);
     }
 
@@ -879,4 +879,17 @@ public sealed class StandingsStatusTests
 
         Assert.Equal(new[] { "qualified", "" }, rows.Select(r => r.Status));
     }
+}
+
+public sealed class StatusTextBestOfTests
+{
+    [Theory]
+    [InlineData("Halloween Horror Draft – Single Elimination – Final – BO3", "Halloween Horror Draft – Single Elimination – Final")]
+    [InlineData("Cup - Final - bo5", "Cup - Final")]
+    [InlineData("Cup – BO 7 ", "Cup")]
+    [InlineData("BO3 Cup – Final", "BO3 Cup – Final")]
+    [InlineData("Cup – Round 2", "Cup – Round 2")]
+    [InlineData("", "")]
+    public void The_series_length_at_the_end_is_left_out(string text, string expected) =>
+        Assert.Equal(expected, SowBroadcast.Core.Link.MatchLinkMapper.StatusWithoutBestOf(text));
 }

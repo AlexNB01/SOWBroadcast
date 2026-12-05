@@ -343,18 +343,19 @@ function positionOverlayLogo(){
   const col  = document.querySelector(".left-column");
   if (!img || img.style.display === "none" || !bt || !tm || !col) return;
 
-  const btr = bt.getBoundingClientRect();
+  const rect = el => (window.SOW && SOW.rect ? SOW.rect(el) : el.getBoundingClientRect());   // in the page's own pixels
+  const btr = rect(bt);
 
   if (MODE === "end") {
     // No countdown: the logo fills what is left of the column under the text box (the layout places it).
-    const gapHeight = Math.max(0, col.getBoundingClientRect().bottom - btr.bottom);
+    const gapHeight = Math.max(0, rect(col).bottom - btr.bottom);
     img.style.height = `${Math.min(360, gapHeight * 0.7)}px`;
     return;
   }
 
   // Between the text box and the countdown, centred.
   const gapTop    = btr.bottom;
-  const gapBottom = tm.getBoundingClientRect().top;
+  const gapBottom = rect(tm).top;
   const gapHeight = Math.max(0, gapBottom - gapTop);
 
   const targetH = Math.min(360, gapHeight * 0.7);

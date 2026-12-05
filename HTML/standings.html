@@ -26,7 +26,7 @@
     --rs:1;
   }
   html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden;font-family:var(--body); font-weight:600;color:#fff}
-  .canvas{width:1920px;height:1080px;transform:scale(min(calc(100vw / 1920), calc(100vh / 1080)));transform-origin:top left;}
+  .canvas{width:1920px;height:1080px;}   /* sow-data.js scales the whole page to its browser source */
   .overlay-scale{transform:scale(var(--ui-scale, 1));transform-origin:top left;height:100%;width:100%;}
   .frame{box-sizing:border-box;padding:70px 90px;display:flex;flex-direction:column;gap:30px;height:100%;}
   .page-header{display:flex;flex-direction:column;gap:2px;}

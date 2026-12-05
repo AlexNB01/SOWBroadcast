@@ -1,6 +1,6 @@
 // Takes 1920x1080 pictures of overlay pages with headless Edge (Chrome DevTools Protocol), for the visual regression check.
 //
-//   node tools/overlay-shots.mjs <outDir> <baseUrl> <name=path> [<name=path> ...] [--wait=5000] [--edge=<path>] [--eval=<file.js>]
+//   node tools/overlay-shots.mjs <outDir> <baseUrl> <name=path> [<name=path> ...] [--wait=5000] [--edge=<path>] [--eval=<file.js>] [--size=2560x1440]
 //
 // --eval runs the script in every page once it has loaded, then waits another second before the picture (e.g. to show a
 // state the live data does not have).
@@ -16,6 +16,7 @@ import { join } from 'node:path';
 const args = process.argv.slice(2);
 const options = Object.fromEntries(args.filter(a => a.startsWith('--')).map(a => a.slice(2).split('=')));
 const positional = args.filter(a => !a.startsWith('--'));
+const [shotW, shotH] = (options.size || '1920x1080').split('x').map(Number);   // the browser source's size (pages scale themselves)
 const [outDir, baseUrl, ...jobSpecs] = positional;
 if (!outDir || !baseUrl || jobSpecs.length === 0) {
     console.error('usage: node overlay-shots.mjs <outDir> <baseUrl> <name=path>... [--wait=5000] [--edge=path]');
@@ -30,7 +31,7 @@ const profile = mkdtempSync(join(tmpdir(), 'sowb-shots-'));
 const port = 9300 + Math.floor(Math.random() * 500);
 const browser = spawn(edge, [
     '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--disable-gpu',
-    '--hide-scrollbars', '--window-size=1920,1080', '--autoplay-policy=no-user-gesture-required', 'about:blank',
+    '--hide-scrollbars', `--window-size=${shotW},${shotH}`, '--autoplay-policy=no-user-gesture-required', 'about:blank',
 ], { stdio: 'ignore' });
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -68,7 +69,7 @@ try {
         const path = rawPath.startsWith('/') ? rawPath : '/' + rawPath; // (no leading slash needed: Git Bash rewrites those)
         const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
         const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
-        await send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false }, sessionId);
+        await send('Emulation.setDeviceMetricsOverride', { width: shotW, height: shotH, deviceScaleFactor: 1, mobile: false }, sessionId);
         await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 48, g: 48, b: 48, a: 1 } }, sessionId);
         await send('Page.navigate', { url: baseUrl + path }, sessionId);
         await sleep(wait);

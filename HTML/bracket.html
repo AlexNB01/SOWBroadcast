@@ -330,9 +330,11 @@ body.leaving       .frame { transform: translateY(32px); opacity: 0; }
     layer.setAttribute("height", String(Math.max(1, roundsWrap.scrollHeight)));
     roundsWrap.insertBefore(layer, roundsWrap.firstChild);
 
-    const origin = roundsWrap.getBoundingClientRect();
+    // in the page's own pixels: the whole page may be scaled to its browser source (sow-data.js)
+    const rect = el => (window.SOW && SOW.rect ? SOW.rect(el) : el.getBoundingClientRect());
+    const origin = rect(roundsWrap);
     function edges(el){
-      const r = el.getBoundingClientRect();
+      const r = rect(el);
       return { left: r.left - origin.left, right: r.right - origin.left, centerY: r.top - origin.top + r.height / 2 };
     }
 
@@ -391,8 +393,8 @@ body.leaving       .frame { transform: translateY(32px); opacity: 0; }
       const title = wrap.querySelector(":scope > .round-title");
       const shown = [...wrap.querySelectorAll(".match[data-slot]")];
       if(!title || !shown.length) return;
-      const top = Math.min(...shown.map(el => el.getBoundingClientRect().top));
-      title.style.top = `${top - wrap.getBoundingClientRect().top}px`;
+      const top = Math.min(...shown.map(el => rect(el).top));
+      title.style.top = `${top - rect(wrap).top}px`;
     });
 
     roundsWrap.style.transform = prevTransform;
@@ -428,10 +430,11 @@ body.leaving       .frame { transform: translateY(32px); opacity: 0; }
     // by its overflow:hidden. Measure it for real post-scale and nudge the
     // whole wrapper down by just that much so every title stays fully visible.
     roundsWrap.style.transform = `scale(${clamped})`;
-    const wrapTop = roundsWrap.getBoundingClientRect().top;
+    const rect = el => (window.SOW && SOW.rect ? SOW.rect(el) : el.getBoundingClientRect());
+    const wrapTop = rect(roundsWrap).top;
     let minTitleTop = wrapTop;
     roundsWrap.querySelectorAll(".round-title").forEach(el => {
-      const top = el.getBoundingClientRect().top;
+      const top = rect(el).top;
       if(top < minTitleTop) minTitleTop = top;
     });
     // Only what the top padding does not already hold
