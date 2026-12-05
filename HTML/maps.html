@@ -64,20 +64,20 @@
   }
   .map-wrap{
     display:flex; flex-direction:column; min-width:0; min-height:0;
-    border-radius:6px; overflow:hidden; background:var(--sow-shadow);
+    border-radius:6px; overflow:hidden; background:#0d2b58;
   }
   .map-card{
     flex:1 1 0%; min-height:0; position:relative;
-    background:var(--sow-shadow) center/cover no-repeat;
+    background:transparent center/cover no-repeat;
     overflow:hidden; isolation:isolate;
     display:flex; align-items:center; justify-content:center;
   }
   /* The map picture fades into the card colour toward the footer */
   .map-card.has-map::after{
     content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
-    background:linear-gradient(to bottom, rgba(0,20,69,.15) 0%, transparent 35%, rgba(15,53,107,.85) 100%);
+    background:linear-gradient(to bottom, rgba(0,20,69,.15) 0%, transparent 35%, rgba(13,43,88,.85) 100%);
   }
-  .map-card.waiting{ background-color:var(--sow-shadow); }
+  .map-card.waiting{ background-color:transparent; }
 
 
   /* The map's score on a see-through night-blue chip that blurs the map behind it, a thin line between the
@@ -118,7 +118,7 @@
   .ban-wrap{ display:flex; }
   .ban{
     width:96px; height:96px; border-radius:6px;
-    background:#134380 center/cover no-repeat;
+    background:#fff center/cover no-repeat;
     box-shadow:0 4px 12px rgba(0,0,0,.4);
   }
   .mode-icon{ width:84px; height:84px; background:center/contain no-repeat; filter:drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
@@ -127,7 +127,7 @@
   .map-caption{
     flex:0 0 72px; height:72px; padding:0 16px; box-sizing:border-box;
     display:flex; align-items:center; justify-content:center;
-    border-top:3px solid var(--sow-blade); background:#134380;
+    border-top:3px solid var(--sow-blade); background:#103466;
     font-family:var(--heading); font-weight:800; font-size:40px; line-height:1; text-transform:uppercase;
     white-space:nowrap; overflow:hidden;
   }

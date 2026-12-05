@@ -24,8 +24,7 @@
   --body:'Rajdhani',Arial,sans-serif;
   --num:'Rajdhani',Arial,sans-serif;
   /* slightly see-through, with a light blur of what is behind */
-  --panel:rgba(19,67,128,.65);
-  --blur:blur(8px);
+  --panel:#103466;   /* what the earlier see-through lion blue looked like on the background page */
   --radius:8px;
   --shadow:0 10px 28px rgba(0,0,0,.35);
   --social-font-min:14px;
@@ -58,7 +57,6 @@ html,body{
   width:100%;
   min-height:120px;
   background:var(--panel);
-  -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur);
   border-radius:var(--radius);
   box-shadow:var(--shadow);
   padding:22px 20px;
@@ -95,7 +93,6 @@ html,body{
   /* top in line with the ticker, bottom in line with the social media chips (their 120 px row centres them) */
   width:100%; height:210px; margin-bottom:19px;
   background:var(--panel);
-  -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur);
   border-radius:var(--radius);
   box-shadow:var(--shadow);
   display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -119,7 +116,6 @@ video{ width:100%; height:100%; background:#134380; object-fit:cover; }
   position:absolute; right:20px; top:20px; width:1420px; height:100px;
   transform:translateY(calc(799px + 12px));
   background:var(--panel); border-radius:var(--radius); overflow:hidden;
-  -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur);
   box-shadow:var(--shadow);
   display:flex; align-items:center;
 }
@@ -148,7 +144,6 @@ video{ width:100%; height:100%; background:#134380; object-fit:cover; }
   padding:0.5em calc(0.8em + var(--social-extra-pad));
   border-radius:var(--radius);
   background:var(--panel);
-  -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur);
   box-shadow:var(--shadow);
   color:#fff; font-family:var(--heading); font-weight:700;
   font-size: var(--social-font);

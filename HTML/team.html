@@ -28,7 +28,7 @@
   .header{
     position:absolute; top:24px; left:64px; right:64px; height:110px; overflow:hidden; box-sizing:border-box;
     display:flex; align-items:center; gap:22px; padding:0 28px;
-    background:var(--sow-shadow); border-radius:8px; box-shadow:0 10px 26px rgba(0,0,0,.3);
+    background:#0d2b58; border-radius:8px; box-shadow:0 10px 26px rgba(0,0,0,.3);
   }
   .header::before{ content:""; position:absolute; top:0; bottom:0; left:0; width:60%; opacity:.6; pointer-events:none;
     background:linear-gradient(90deg, var(--tcolor) 0%, transparent 100%); }
@@ -46,7 +46,7 @@
   .player-card{
     flex:1 1 0; min-width:0;
     display:flex; flex-direction:column;
-    background:var(--sow-shadow);
+    background:transparent;
     border-radius:6px;
     overflow:hidden;
     box-shadow:0 8px 22px rgba(0,0,0,.3);
@@ -55,7 +55,7 @@
   /* Plain card colour, a little darker toward the bottom (the team's colour is in the header) */
   .photo-wrap{
     flex:1 1 auto; min-height:0; position:relative; overflow:hidden;
-    background:linear-gradient(180deg, #164282 0%, var(--sow-shadow) 55%, #0b2a57 100%);
+    background:linear-gradient(180deg, #123467 0%, #0d2b58 55%, #0b254d 100%);
   }
   .photo-wrap img{
     position:absolute; left:50%; bottom:0; transform:translateX(-50%);
@@ -91,7 +91,7 @@
 
   .name-plate{
     flex:0 0 auto; position:relative;
-    background:#134380; color:#fff;
+    background:#103466; color:#fff;
     padding:34px 10px 24px; text-align:center;
   }
   .p-name{
@@ -106,7 +106,7 @@
   }
   .subs-box{
     display:flex; align-items:stretch;
-    background:#134380;
+    background:#103466;
     border-radius:6px;
     overflow:hidden;
     box-shadow:0 10px 24px rgba(0,0,0,.35);
