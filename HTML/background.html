@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Background</title>
+<!--
+  A still background for every scene outside the game, behind the overlays (one shared OBS browser source).
+  Several dark blues of the Suomi OW palette blending softly into each other on a dark navy base: night blue, shadow blue
+  and a dim lion blue, with slightly darker edges so the eye stays on the middle. No motion.
+-->
+<style>
+  html,body{margin:0;padding:0;width:1920px;height:1080px;overflow:hidden}
+  .bg{
+    position:absolute; inset:0;
+    background:
+      /* darker edges */
+      radial-gradient(ellipse 78% 72% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.42) 100%),
+      /* a dim lion blue, top left */
+      radial-gradient(ellipse 60% 70% at 18% 12%, rgba(19,67,128,.55) 0%, rgba(19,67,128,0) 70%),
+      /* shadow blue, bottom right */
+      radial-gradient(ellipse 65% 70% at 88% 92%, rgba(15,53,107,.7) 0%, rgba(15,53,107,0) 70%),
+      /* night blue through the middle */
+      radial-gradient(ellipse 70% 60% at 55% 55%, rgba(0,20,69,.85) 0%, rgba(0,20,69,0) 75%),
+      /* a touch of crown blue, low on the left */
+      radial-gradient(ellipse 45% 40% at 10% 85%, rgba(30,138,185,.12) 0%, rgba(30,138,185,0) 70%),
+      #0b1324;
+  }
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+</body>
+</html>

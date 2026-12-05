@@ -46,7 +46,6 @@
   .matches{position:relative;display:grid;grid-template-rows:repeat(var(--rows,1),var(--row-height));align-items:start;align-content:start;row-gap:0;}
   /* .br-card: two team rows and a footer with the time (or LIVE) */
   .match{position:relative;z-index:1;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;height:104px;border-radius:6px;background:var(--sow-shadow);}
-  .match.live{box-shadow:inset 0 0 0 2px var(--sow-live);}
   .match.flash{animation:flashCard 1.2s ease;}
   /* Drawn post-layout from each match's real measured position (see drawConnectors)
      instead of guessed from the CSS grid math, so segments always meet exactly. */
@@ -78,8 +77,9 @@
   .winner .score{color:var(--sow-blade);}
   .score.flash{animation:flashScore 1.2s ease;}
   .foot{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;color:var(--sow-frost);background:rgba(0,0,0,0.18);}
-  .live .foot{color:var(--sow-live);font-weight:800;letter-spacing:0.08em;}
-  .live-dot{width:10px;height:10px;border-radius:50%;background:var(--sow-live);animation:pulse 1.4s ease-in-out infinite;}
+  /* A match being played: only a small pulsing red dot before "Live" in the footer, so it does not pull every eye */
+  .live .foot{color:#fff;}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--sow-live);animation:pulse 1.4s ease-in-out infinite;}
   @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
   @keyframes flashScore{0%{color:#fff;}50%{color:var(--sow-blade);}100%{color:inherit;}}
   @keyframes flashCard{0%{background:#1e5a8f;}100%{background:var(--sow-shadow);}}
@@ -270,7 +270,7 @@ body.leaving       .frame { transform: translateY(32px); opacity: 0; }
       const dot = document.createElement("span");
       dot.className = "live-dot";
       foot.appendChild(dot);
-      foot.appendChild(document.createTextNode("LIVE"));
+      foot.appendChild(document.createTextNode("Live"));
     }else{
       foot.textContent = formatMatchMeta(match);
     }

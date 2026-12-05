@@ -524,7 +524,7 @@ public sealed class ObsSceneCollectionTests
         var names = sources.Select(s => s.GetProperty("name").GetString()).ToHashSet();
 
         Assert.DoesNotContain(sources, s => s.GetProperty("id").GetString() == "dshow_input");
-        Assert.Contains("Background Colour", names);
+        Assert.Contains("Background", names);   // the background page, once a plain colour
         Assert.Contains("Highlights Music", names);
         Assert.DoesNotContain("Musiikki Highlights", names);
         var all = names.Concat(root.GetProperty("groups").EnumerateArray().Select(g => g.GetProperty("name").GetString())).ToHashSet();
@@ -537,6 +537,32 @@ public sealed class ObsSceneCollectionTests
 
     private static JsonElement Scene(JsonElement root, string name) =>
         root.GetProperty("sources").EnumerateArray().First(s => s.GetProperty("id").GetString() == "scene" && s.GetProperty("name").GetString() == name);
+
+    [Fact]
+    public void One_background_page_replaces_the_colour_source_in_every_scene_that_had_it()
+    {
+        var root = JsonDocument.Parse(Build()).RootElement;
+        var sources = root.GetProperty("sources").EnumerateArray().ToArray();
+
+        Assert.DoesNotContain(sources, s => s.GetProperty("id").GetString() == "color_source");
+        var background = Assert.Single(sources, s => s.GetProperty("name").GetString() == SowBroadcast.Core.Obs.ObsSceneCollection.BackgroundSource);
+        var settings = background.GetProperty("settings");
+        Assert.Equal("browser_source", background.GetProperty("id").GetString());
+        Assert.Equal("http://127.0.0.1:8324/HTML/background.html", settings.GetProperty("url").GetString());
+        Assert.False(settings.GetProperty("shutdown").GetBoolean());              // stays loaded across scene changes
+        Assert.False(settings.GetProperty("restart_when_active").GetBoolean());
+        Assert.Contains("radial-gradient", HtmlFile("background.html"));   // the page is there
+
+        // the scenes outside the game show it under everything else
+        foreach (var scene in new[] { "Bracket", "Standings", "Maps", "MapDraft", "Team1", "Team2", "DuoCam Row", "TrioCam Row", "Starting Soon" })
+        {
+            var items = Scene(root, scene).GetProperty("settings").GetProperty("items").EnumerateArray().Select(i => i.GetProperty("name").GetString()).ToList();
+            Assert.Contains(SowBroadcast.Core.Obs.ObsSceneCollection.BackgroundSource, items);
+        }
+        // and the game scene does not
+        Assert.DoesNotContain(Scene(root, "In Game").GetProperty("settings").GetProperty("items").EnumerateArray(),
+            i => i.GetProperty("name").GetString() == SowBroadcast.Core.Obs.ObsSceneCollection.BackgroundSource);
+    }
 
     private static JsonElement Item(JsonElement root, string scene, string item) =>
         Scene(root, scene).GetProperty("settings").GetProperty("items").EnumerateArray().First(i => i.GetProperty("name").GetString() == item);

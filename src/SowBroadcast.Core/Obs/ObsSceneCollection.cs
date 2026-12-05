@@ -140,6 +140,8 @@ public static class ObsSceneCollection
         for (var i = sources.Count - 1; i >= 0; i--)
             if (dropped.Contains(sources[i]!["name"]!.GetValue<string>())) sources.RemoveAt(i);
 
+        UseBackgroundPage(sources, baseUrl);
+
         ApplyCameraLayout(sources, groups);
 
         var known = sources.Concat(groups).Select(s => s!["name"]!.GetValue<string>()).ToHashSet();
@@ -170,6 +172,36 @@ public static class ObsSceneCollection
         result["modules"] = new JsonObject();
         foreach (var entry in result["scene_order"]!.AsArray()) entry!["name"] = Rename(entry["name"]!.GetValue<string>());
         return result.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+    }
+
+    // ---- background ---------------------------------------------------------------------------------------------
+    // The old collection put one plain colour source under the overlays of most scenes. It becomes the background page (a still picture of
+    // several dark blues), still one source shared by all those scenes. It stays loaded when the scene changes (not shut down when hidden), so
+    // it never has to load again between scenes.
+
+    /// <summary>The source under the overlays of the scenes outside the game.</summary>
+    public const string BackgroundSource = "Background";
+
+    private static void UseBackgroundPage(JsonArray sources, string baseUrl)
+    {
+        var colour = sources.Select(s => s!.AsObject()).FirstOrDefault(s => s["id"]!.GetValue<string>() == "color_source");
+        if (colour is null) return;
+        var oldName = colour["name"]!.GetValue<string>();
+        colour["id"] = "browser_source";
+        colour["versioned_id"] = "browser_source";
+        colour["name"] = BackgroundSource;
+        colour["settings"] = new JsonObject
+        {
+            ["url"] = $"{baseUrl}/HTML/background.html",
+            ["width"] = 1920,
+            ["height"] = 1080,
+            ["shutdown"] = false,
+            ["restart_when_active"] = false,
+        };
+        foreach (var scene in sources.Select(s => s!.AsObject()))
+            if (scene["settings"]!["items"] is JsonArray items)
+                foreach (var item in items.Select(i => i!.AsObject()))
+                    if (item["name"]!.GetValue<string>() == oldName) item["name"] = BackgroundSource;
     }
 
     // ---- cameras ------------------------------------------------------------------------------------------

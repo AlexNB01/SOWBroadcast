@@ -27,6 +27,7 @@ public static class OverlayCatalog
         new("Instant replay", "replay.html?mode=instant"),
         new("Replay clips", "replay.html?mode=clips"),
         new("Transition", "transition.html"),
+        new("Background", "background.html"),
     };
 
     /// <summary>The page file of an overlay without its query (<c>waiting.html</c>).</summary>

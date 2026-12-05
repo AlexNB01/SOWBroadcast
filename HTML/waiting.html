@@ -228,7 +228,9 @@ video{ width:100%; height:100%; background:#134380; object-fit:cover; }
 }
 .sch-logo img{ display:block; width:100%; height:100%; object-fit:contain; }
 .sch-mid{ min-width:calc(60px * var(--k)); text-align:center; font-family:var(--num); font-size:calc(28px * var(--k)); color:var(--sow-frost); }
-.sch-score{ min-width:calc(150px * var(--k)); text-align:center; font-family:var(--num); font-size:calc(56px * var(--k)); color:var(--sow-blade); white-space:nowrap; font-variant-numeric:tabular-nums; }
+/* the result, compact: the numbers close together around a small dash */
+.sch-score{ min-width:calc(104px * var(--k)); display:flex; align-items:center; justify-content:center; gap:calc(10px * var(--k)); font-family:var(--num); font-size:calc(44px * var(--k)); line-height:1; color:var(--sow-blade); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.sch-score .dash{ font-size:.6em; color:var(--sow-frost); opacity:.7; }
 
 /* === Scene transition animations === */
 .left-column, .video-wrap, .ticker, #socials {
@@ -716,6 +718,12 @@ function schWhen(page, m){
   return when;
 }
 
+function schScore(m){
+  const el = schEl("div", "sch-score");
+  el.append(schEl("span", "", m.score1 == null ? "-" : String(m.score1)), schEl("span", "dash", "–"), schEl("span", "", m.score2 == null ? "-" : String(m.score2)));
+  return el;
+}
+
 function schRow(page, m, index, next){
   const row = schEl("div", "sch-row" + (next ? " next" : ""));
   row.style.setProperty("--i", index);
@@ -724,7 +732,7 @@ function schRow(page, m, index, next){
   const main = schEl("div", "sch-main");
   main.appendChild(schTeam("t1", m.team1, m.team1_logo, lost1));
   main.appendChild(page === "results"
-    ? schEl("div", "sch-score", (m.score1 == null ? "-" : m.score1) + " – " + (m.score2 == null ? "-" : m.score2))
+    ? schScore(m)
     : schEl("div", "sch-mid", "vs"));
   main.appendChild(schTeam("t2", m.team2, m.team2_logo, lost2));
   row.appendChild(schWhen(page, m));
