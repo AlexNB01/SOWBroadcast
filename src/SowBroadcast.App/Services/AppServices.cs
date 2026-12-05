@@ -1,4 +1,5 @@
-using SowBroadcast.Core.Assets;
+using SowBroadcast.Core.Assets;
+
 using SowBroadcast.Core.Control;
 using SowBroadcast.Core.Export;
 using SowBroadcast.Core.Model;
@@ -66,7 +67,13 @@ public sealed class AppServices : IAsyncDisposable
     public static AppServices Start()
     {
         // The old flat text/JSON files are not written any more: the overlays read /api/state.
-        var exporter = new ScoreboardExporter(AppPaths.ScoreboardDir, new SkiaLogoConverter(), AppPaths.DefaultHighlightsDir, legacyFiles: false);
+        var shippedLogos = Path.Combine(AppPaths.ContentRoot, "HTML", "assets", "logos");
+        var exporter = new ScoreboardExporter(AppPaths.ScoreboardDir, new SkiaLogoConverter(), AppPaths.DefaultHighlightsDir, legacyFiles: false)
+        {
+            // Suomi OW's own logos when the General tab has none
+            DefaultOverlayLogo = Path.Combine(shippedLogos, "suomiow-tunnus.png"),
+            DefaultTransitionLogo = Path.Combine(shippedLogos, "suomiow-paalogo.png"),
+        };
         var content = AppPaths.ContentRoot;
         var data = AppPaths.DataRoot;
 

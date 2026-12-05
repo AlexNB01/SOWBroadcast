@@ -120,6 +120,55 @@ public sealed class GoldenTests : IDisposable
         Assert.False(File.Exists(Path.Combine(scoreboard, "Match", "T1Logo.png")));
     }
 
+    private string Png(string name, int size)
+    {
+        using var bitmap = new SKBitmap(size, size);
+        bitmap.Erase(SKColors.SteelBlue);
+        var path = Path.Combine(_tmp, name);
+        Directory.CreateDirectory(_tmp);
+        using var file = File.Create(path);
+        bitmap.Encode(file, SKEncodedImageFormat.Png, 100);
+        return path;
+    }
+
+    private static int Width(string path)
+    {
+        using var bitmap = SKBitmap.Decode(path);
+        return bitmap.Width;
+    }
+
+    [Fact]
+    public void Without_a_logo_on_the_General_tab_the_shipped_default_logos_are_written()
+    {
+        var scoreboard = Path.Combine(_tmp, "Scoreboard");
+        var exporter = new ScoreboardExporter(scoreboard, new SkiaLogoConverter())
+        {
+            DefaultOverlayLogo = Png("emblem.png", 10),
+            DefaultTransitionLogo = Png("main.png", 12),
+        };
+        var state = LoadState("full");
+        state = state with { General = state.General with { OverlayLogoPath = null, TransitionLogoPath = Path.Combine(_tmp, "missing.png") } };
+
+        exporter.ExportAll(state);
+
+        Assert.Equal(10, Width(Path.Combine(scoreboard, "General", "OverlayLogo.png")));
+        Assert.Equal(12, Width(Path.Combine(scoreboard, "General", "TransitionLogo.png")));   // a file that cannot be read: the default too
+
+        // A logo chosen on the tab wins over the default
+        exporter.ExportAll(state with { General = state.General with { OverlayLogoPath = Png("own.png", 20) } });
+        Assert.Equal(20, Width(Path.Combine(scoreboard, "General", "OverlayLogo.png")));
+    }
+
+    [Fact]
+    public void The_default_logos_ship_with_the_overlays()
+    {
+        var logos = Path.Combine(Path.GetDirectoryName(ThisFile())!, "..", "..", "HTML", "assets", "logos");
+        foreach (var name in new[] { "suomiow-tunnus.png", "suomiow-paalogo.png" })
+            Assert.True(new SkiaLogoConverter().ToPng(Path.Combine(logos, name)) is { Length: > 0 }, name);
+    }
+
+    private static string ThisFile([System.Runtime.CompilerServices.CallerFilePath] string self = "") => self;
+
     // ---- diff keys ---------------------------------------------------------------------------------------
 
     private static readonly Dictionary<string, Func<AppState, AppState>> Mutations = new()

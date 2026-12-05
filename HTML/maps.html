@@ -297,6 +297,7 @@ async function renderMaps(){
         center.className="winner-center";
         const img=document.createElement("img");
         img.src = `${MATCH}/${win.toUpperCase()}Logo.png?_=${Date.now()}`;
+        img.onerror = ()=> img.remove();   // a team without a logo: no broken-image icon
         img.alt = win.toUpperCase();
         center.appendChild(img);
         card.appendChild(center);

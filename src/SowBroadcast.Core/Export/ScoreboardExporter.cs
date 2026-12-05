@@ -43,6 +43,15 @@ public sealed class ScoreboardExporter
         _legacyFiles = legacyFiles;
     }
 
+    /// <summary>
+    /// The logo used as the overlay logo when the General tab has none (or its file cannot be read): the Suomi OW emblem the
+    /// program ships. Null writes no logo then (the legacy behaviour the golden tests keep).
+    /// </summary>
+    public string? DefaultOverlayLogo { get; init; }
+
+    /// <summary>The same for the transition (stinger) logo: the Suomi OW main logo.</summary>
+    public string? DefaultTransitionLogo { get; init; }
+
     /// <summary>The waiting-screen playlist as of the last export (file names in <c>Waiting/Playlist</c>).</summary>
     public IReadOnlyList<string> Videos => _videos;
 
@@ -130,8 +139,8 @@ public sealed class ScoreboardExporter
             Write("General/colors.txt", colors.ToString(), written);
         }
 
-        WriteLogo(g.OverlayLogoPath, "General/OverlayLogo.png", written);
-        WriteLogo(g.TransitionLogoPath, "General/TransitionLogo.png", written);
+        WriteLogo(g.OverlayLogoPath, "General/OverlayLogo.png", written, DefaultOverlayLogo);
+        WriteLogo(g.TransitionLogoPath, "General/TransitionLogo.png", written, DefaultTransitionLogo);
     }
 
     public void ExportStatus(AppState state, List<string> written)
@@ -370,9 +379,10 @@ public sealed class ScoreboardExporter
             Write(stampPath, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture), written);
     }
 
-    private void WriteLogo(string? source, string relativePath, List<string> written)
+    private void WriteLogo(string? source, string relativePath, List<string> written, string? fallback = null)
     {
-        var png = _logos.ToPng(source);
+        // A logo chosen on the tab wins; without one (or when its file cannot be read) the shipped default, if any.
+        var png = _logos.ToPng(source) ?? (fallback is null ? null : _logos.ToPng(fallback));
         var target = Path.Combine(_root, relativePath);
         if (png is null)
         {
