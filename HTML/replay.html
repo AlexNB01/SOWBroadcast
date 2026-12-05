@@ -7,8 +7,11 @@
 <meta http-equiv="Expires" content="0"/>
 <title>Instant Replay</title>
 <style>
-  /* Tournament page style: a night-blue REPLAY tag in Saira with a Teräsyaani edge (the General tab colours no longer apply) */
-  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-ExtraBold.ttf") format('truetype');font-weight:800}
+  /* Tournament page style: a REPLAY tag in Rajdhani with a Teräsyaani edge (the General tab colours no longer apply) */
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Regular.ttf") format('truetype');font-weight:400}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Medium.ttf") format('truetype');font-weight:500}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-SemiBold.ttf") format('truetype');font-weight:600}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Bold.ttf") format('truetype');font-weight:700 900}
 
   html,body{margin:0;padding:0;width:1920px;height:1080px;background:rgba(0,0,0,0);overflow:hidden}
   :root{ --sow-night:#001445; --sow-blade:#23c5d7; }
@@ -18,7 +21,7 @@
 
   .replaytext{
     position:absolute; top:210px; left:30px; display:flex; flex-direction:column; align-items:flex-start;
-    font-family:'Saira Semi Condensed','Arial Narrow',Arial,sans-serif; text-transform:uppercase; pointer-events:none;
+    font-family:'Rajdhani',Arial,sans-serif; text-transform:uppercase; pointer-events:none;
   }
   .logo{
     width:150px; height:150px; object-fit:contain; filter:drop-shadow(0 8px 20px rgba(0,0,0,.35)); margin:0 0 16px 10px;

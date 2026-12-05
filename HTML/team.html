@@ -7,19 +7,19 @@
 <meta http-equiv="Expires" content="0"/>
 <title>Team Lineup</title>
 <!-- Tournament page style: the header like the match card bar on the other scenes (team colour fading toward the
-     middle, Teräsyaani bottom edge), #0f356b player cards with a night-blue name plate under a Teräsyaani line. -->
+     middle), #0f356b player cards with a night-blue name plate under a Teräsyaani line. -->
 <style>
-  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-Bold.ttf") format('truetype');font-weight:700}
-  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-ExtraBold.ttf") format('truetype');font-weight:800}
-  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-Regular.ttf") format('truetype');font-weight:400}
-  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-SemiBold.ttf") format('truetype');font-weight:600 800}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Regular.ttf") format('truetype');font-weight:400}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Medium.ttf") format('truetype');font-weight:500}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-SemiBold.ttf") format('truetype');font-weight:600}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Bold.ttf") format('truetype');font-weight:700 900}
 
   html,body{margin:0;padding:0;width:1920px;height:1080px;background:rgba(0,0,0,0);overflow:hidden;
-            font-family:'Inter',Arial,sans-serif; -webkit-font-smoothing:antialiased}
+            font-family:'Rajdhani',Arial,sans-serif; font-weight:600; -webkit-font-smoothing:antialiased}
 
   :root{
     --sow-night:#001445; --sow-shadow:#0f356b; --sow-blade:#23c5d7; --sow-frost:#a9b8cc;
-    --heading:'Saira Semi Condensed','Arial Narrow',Arial,sans-serif;
+    --heading:'Rajdhani',Arial,sans-serif;
     --tcolor:#27AAE1;
   }
 
@@ -32,7 +32,6 @@
   }
   .header::before{ content:""; position:absolute; top:0; bottom:0; left:0; width:60%; opacity:.6; pointer-events:none;
     background:linear-gradient(90deg, var(--tcolor) 0%, transparent 100%); }
-  .header::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--sow-blade); }
   .hdr-logo{position:relative; width:84px; height:84px; flex-shrink:0;
             background-size:contain; background-position:center; background-repeat:no-repeat;
             filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}

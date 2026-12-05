@@ -7,13 +7,12 @@
 <meta http-equiv="Expires" content="0"/>
 <title>Standings</title>
 <!-- Looks like the standings cards on the SOWDraft tournament page (sowdraft/public/styles.css, .sg-*):
-     Suomi OW palette, Saira headings, Inter text, Russo One numbers. -->
+     Suomi OW palette, Rajdhani text. -->
 <style>
-  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-Bold.ttf") format('truetype');font-weight:700}
-  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-ExtraBold.ttf") format('truetype');font-weight:800}
-  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-Regular.ttf") format('truetype');font-weight:400}
-  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-SemiBold.ttf") format('truetype');font-weight:600 800}
-  @font-face{font-family:'Russo One';src:url("fonts/RussoOne/RussoOne-Regular.ttf") format('truetype')}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Regular.ttf") format('truetype');font-weight:400}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Medium.ttf") format('truetype');font-weight:500}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-SemiBold.ttf") format('truetype');font-weight:600}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Bold.ttf") format('truetype');font-weight:700 900}
   :root{
     --sow-night:#001445;
     --sow-lion:#134380;
@@ -21,12 +20,12 @@
     --sow-blade:#23c5d7;
     --sow-frost:#a9b8cc;
     --sow-loss:#e06c6c;
-    --heading:'Saira Semi Condensed','Arial Narrow',Arial,sans-serif;
-    --body:'Inter',Arial,sans-serif;
-    --num:'Russo One','Saira Semi Condensed',Arial,sans-serif;
+    --heading:'Rajdhani',Arial,sans-serif;
+    --body:'Rajdhani',Arial,sans-serif;
+    --num:'Rajdhani',Arial,sans-serif;
     --rs:1;
   }
-  html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden;font-family:var(--body);color:#fff}
+  html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden;font-family:var(--body); font-weight:600;color:#fff}
   .canvas{width:1920px;height:1080px;transform:scale(min(calc(100vw / 1920), calc(100vh / 1080)));transform-origin:top left;}
   .overlay-scale{transform:scale(var(--ui-scale, 1));transform-origin:top left;height:100%;width:100%;}
   .frame{box-sizing:border-box;padding:70px 90px;display:flex;flex-direction:column;gap:30px;height:100%;}
@@ -53,11 +52,11 @@
   .row.eliminated{opacity:0.55;}
   .cell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .center{text-align:center;}
-  .rank{font-family:var(--num);font-size:calc(32px * var(--rs));color:var(--sow-frost);}
+  .rank{font-family:var(--num); font-weight:700;font-size:calc(32px * var(--rs));color:var(--sow-frost);}
   .through .rank{color:var(--sow-blade);}
   .team{display:flex;align-items:center;gap:calc(18px * var(--rs) * var(--cd, 1));min-width:0;}
   .team-name{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:calc(1em * var(--nf, 1));}
-  /* Last step of fitting long names: the narrower Saira for the names */
+  /* Last step of fitting long names (the same font, a step smaller) */
   .table.condensed .team-name{font-family:var(--heading);font-weight:700;}
   .table.condensed .through .team-name{font-weight:800;}
   .through .team-name{font-weight:800;}

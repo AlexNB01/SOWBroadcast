@@ -10,24 +10,23 @@
 <!-- Tournament page style: the top bar is the same match card as MapDraft.html (.mc-card on the SOWDraft Matches
      tab), the map cards are #0f356b cards with the map name in their footer. -->
 <style>
-  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-Bold.ttf") format('truetype');font-weight:700}
-  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-ExtraBold.ttf") format('truetype');font-weight:800}
-  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-Regular.ttf") format('truetype');font-weight:400}
-  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-SemiBold.ttf") format('truetype');font-weight:600 800}
-  @font-face{font-family:'Russo One';src:url("fonts/RussoOne/RussoOne-Regular.ttf") format('truetype')}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Regular.ttf") format('truetype');font-weight:400}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Medium.ttf") format('truetype');font-weight:500}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-SemiBold.ttf") format('truetype');font-weight:600}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Bold.ttf") format('truetype');font-weight:700 900}
 
   :root{
     --sow-night:#001445; --sow-shadow:#0f356b; --sow-blade:#23c5d7; --sow-frost:#a9b8cc;
-    --heading:'Saira Semi Condensed','Arial Narrow',Arial,sans-serif;
-    --body:'Inter',Arial,sans-serif;
-    --num:'Russo One','Saira Semi Condensed',Arial,sans-serif;
+    --heading:'Rajdhani',Arial,sans-serif;
+    --body:'Rajdhani',Arial,sans-serif;
+    --num:'Rajdhani',Arial,sans-serif;
     --t1:#27AAE1; --t2:#C80013;
     --t1-rgb:39,170,225; --t2-rgb:200,0,19;
     --gap:16px; --sb-h:110px;
   }
   html,body{
     margin:0; padding:0; width:1920px; height:1080px; overflow:hidden;
-    font-family:var(--body); color:#fff;
+    font-family:var(--body); font-weight:600; color:#fff;
     -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
   }
 
@@ -54,7 +53,7 @@
   }
   .team2 .teamname{ text-align:right; }
   .center-score{ position:relative; z-index:1; display:flex; align-items:center; gap:18px; min-width:220px; justify-content:center;
-    font-family:var(--num); font-size:70px; line-height:1; font-variant-numeric:tabular-nums; }
+    font-family:var(--num); font-weight:700; font-size:70px; line-height:1; font-variant-numeric:tabular-nums; }
   .center-score .dash{ font-size:40px; color:var(--sow-frost); opacity:.6; }
 
   /* ==== MAP CARDS ==== */
@@ -81,7 +80,7 @@
   .map-card.waiting{ background-color:var(--sow-shadow); }
 
 
-  /* The map's score: Russo One on a see-through night-blue chip that blurs the map behind it, a thin line between the
+  /* The map's score on a see-through night-blue chip that blurs the map behind it, a thin line between the
      numbers, the winner's number in Teräsyaani */
   .map-card .map-score{
     position:absolute; left:50%; top:9%; transform:translateX(-50%); z-index:4;
@@ -89,7 +88,7 @@
     border-radius:8px; background:rgba(19,67,128,.6);
     -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
     box-shadow:0 6px 18px rgba(0,0,0,.3);
-    font-family:var(--num); font-size:64px; line-height:1; font-variant-numeric:tabular-nums;
+    font-family:var(--num); font-weight:700; font-size:64px; line-height:1; font-variant-numeric:tabular-nums;
     text-shadow:0 3px 10px rgba(0,0,0,.45);
   }
   .map-card .map-score .score{ width:96px; text-align:center; }
@@ -242,7 +241,7 @@ async function renderMaps(){
   if(sig === _prevSig) return;
   _prevSig = sig;
 
-  // Measuring caption width before the Saira webfont has finished loading
+  // Measuring caption width before the Rajdhani webfont has finished loading
   // uses the wider fallback font's metrics, over-shrinking every caption
   // (even short ones) down to the minimum size. document.fonts.ready alone
   // isn't enough - it only tracks fonts a paint has already triggered a
@@ -252,7 +251,7 @@ async function renderMaps(){
   // the font is cached from an earlier render.
   if (document.fonts) {
     try {
-      await document.fonts.load('800 40px "Saira Semi Condensed"');
+      await document.fonts.load('800 40px Rajdhani');
       await document.fonts.ready;
     } catch {}
   }
@@ -404,7 +403,7 @@ function fitCaptionText(el, maxSize=40, minSize=18){
 async function fitTeamName(el, maxSize=60, minSize=30){
   if (document.fonts) {
     try {
-      await document.fonts.load(`800 ${maxSize}px "Saira Semi Condensed"`);
+      await document.fonts.load(`800 ${maxSize}px Rajdhani`);
       await document.fonts.ready;
     } catch {}
   }

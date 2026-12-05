@@ -7,24 +7,23 @@
 <meta http-equiv="Expires" content="0"/>
 <title>Duo Single Cam</title>
 <style>
-  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-Bold.ttf") format('truetype');font-weight:700}
-  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-ExtraBold.ttf") format('truetype');font-weight:800}
-  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-Regular.ttf") format('truetype');font-weight:400}
-  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-SemiBold.ttf") format('truetype');font-weight:600 800}
-  @font-face{font-family:'Russo One';src:url("fonts/RussoOne/RussoOne-Regular.ttf") format('truetype')}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Regular.ttf") format('truetype');font-weight:400}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Medium.ttf") format('truetype');font-weight:500}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-SemiBold.ttf") format('truetype');font-weight:600}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Bold.ttf") format('truetype');font-weight:700 900}
   @font-face{font-family:'FontAwesome';src:url("fonts/Font Awesome/Font Awesome 5 Brands-Regular-400.otf") format('OpenType')}
 
   html,body{
     margin:0;padding:0;width:1920px;height:1080px;background:rgba(0,0,0,0);overflow:hidden;
-    font-family:var(--body); color:#fff;
+    font-family:var(--body); font-weight:600; color:#fff;
     -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
   }
 
   :root{
     --sow-night:#001445; --sow-shadow:#0f356b; --sow-blade:#23c5d7; --sow-frost:#a9b8cc;
-    --heading:'Saira Semi Condensed','Arial Narrow',Arial,sans-serif;
-    --body:'Inter',Arial,sans-serif;
-    --num:'Russo One','Saira Semi Condensed',Arial,sans-serif;
+    --heading:'Rajdhani',Arial,sans-serif;
+    --body:'Rajdhani',Arial,sans-serif;
+    --num:'Rajdhani',Arial,sans-serif;
     --primary:#0f1114;
     --secondary:#ffffff;
     --tertiary:#3a3a90; 
@@ -56,8 +55,6 @@
     background:var(--sow-shadow);
     box-shadow:0 10px 26px rgba(0,0,0,.35);
   }
-  /* Teräsyaani bottom edge, drawn over the team tints so it keeps its colour */
-  .scorebar::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--sow-blade); z-index:2; }
   .team-tint{ position:absolute; top:0; bottom:0; width:55%; opacity:.6; pointer-events:none; }
   .team-tint.left { left:0;  background:linear-gradient(90deg, var(--t1) 0%, transparent 100%); }
   .team-tint.right{ right:0; background:linear-gradient(270deg, var(--t2) 0%, transparent 100%); }
@@ -72,11 +69,11 @@
   }
   .team2 .teamname{ text-align:right; }
   .center{ position:relative; z-index:1; min-width:180px; display:flex; align-items:center; justify-content:center; }
-  .center-score{ display:none; align-items:center; gap:16px; font-family:var(--num); font-size:64px; line-height:1; font-variant-numeric:tabular-nums; }
+  .center-score{ display:none; align-items:center; gap:16px; font-family:var(--num); font-weight:700; font-size:64px; line-height:1; font-variant-numeric:tabular-nums; }
   .center-score .dash{ font-size:38px; color:var(--sow-frost); opacity:.6; }
   .center.has-score .center-score{ display:flex; }
   .center.has-score .vs{ display:none; }
-  .vs{ font-family:var(--num); font-size:44px; color:var(--sow-frost); }
+  .vs{ font-family:var(--num); font-weight:700; font-size:44px; color:var(--sow-frost); }
 
 .wrapper{
   position:absolute; left:0; bottom:0; width:1920px; height:125px;
@@ -93,7 +90,7 @@
   background:#134380;
   border-radius:6px;
   display:flex; align-items:center; justify-content:center;
-  box-shadow:inset 0 -4px 0 var(--sow-blade), 0 8px 22px rgba(0,0,0,.3);
+  box-shadow:0 8px 22px rgba(0,0,0,.3);
 }
 
 .staff{
@@ -183,7 +180,7 @@ body.leaving       .scoreboardwrapper { transform: translateY(-40px); opacity: 0
   async function fitTeamName(el, maxSize=58, minSize=28){
     if (document.fonts) {
       try {
-        await document.fonts.load(`800 ${maxSize}px "Saira Semi Condensed"`);
+        await document.fonts.load(`800 ${maxSize}px Rajdhani`);
         await document.fonts.ready;
       } catch {}
     }

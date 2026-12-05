@@ -11,19 +11,18 @@
     end    Thank You for Watching: no countdown, the logo sits under the text
   Optional: ?stinger=<ms> delays the slide-in (default 1800).
 -->
-<!-- Tournament page style: night-blue panels, Saira headings, Russo One countdown (white) and
+<!-- Tournament page style: night-blue panels, Rajdhani text, white countdown and
      scores, the match schedule as a see-through night-blue panel. Every position and size is as before. -->
 <style>
-@font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-Bold.ttf") format('truetype');font-weight:700}
-@font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-ExtraBold.ttf") format('truetype');font-weight:800}
-@font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-Regular.ttf") format('truetype');font-weight:400}
-@font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-SemiBold.ttf") format('truetype');font-weight:600 800}
-@font-face{font-family:'Russo One';src:url("fonts/RussoOne/RussoOne-Regular.ttf") format('truetype')}
+@font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Regular.ttf") format('truetype');font-weight:400}
+@font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Medium.ttf") format('truetype');font-weight:500}
+@font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-SemiBold.ttf") format('truetype');font-weight:600}
+@font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Bold.ttf") format('truetype');font-weight:700 900}
 :root{
   --sow-night:#001445; --sow-shadow:#0f356b; --sow-blade:#23c5d7; --sow-frost:#a9b8cc;
-  --heading:'Saira Semi Condensed','Arial Narrow',Arial,sans-serif;
-  --body:'Inter',Arial,sans-serif;
-  --num:'Russo One','Saira Semi Condensed',Arial,sans-serif;
+  --heading:'Rajdhani',Arial,sans-serif;
+  --body:'Rajdhani',Arial,sans-serif;
+  --num:'Rajdhani',Arial,sans-serif;
   --panel:rgba(19,67,128,.92);
   --radius:8px;
   --shadow:0 10px 28px rgba(0,0,0,.35);
@@ -37,7 +36,7 @@
 html,body{
   margin:0; padding:0;
   width:1920px; height:1080px;
-  font-family:var(--body); color:#fff;
+  font-family:var(--body); font-weight:600; color:#fff;
   overflow:hidden;
   -webkit-font-smoothing:antialiased;
 }
@@ -90,14 +89,15 @@ html,body{
 }
 
 .timer{
-  width:100%; height:229px;
+  /* top in line with the ticker, bottom in line with the social media chips (their 120 px row centres them) */
+  width:100%; height:210px; margin-bottom:19px;
   background:var(--panel);
   border-radius:var(--radius);
   box-shadow:var(--shadow);
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   text-align:center;
 }
-.timer-value{ font-family:var(--num); font-size:132px; line-height:1; color:#fff; font-variant-numeric:tabular-nums; }
+.timer-value{ font-family:var(--num); font-weight:700; font-size:160px; line-height:1; color:#fff; font-variant-numeric:tabular-nums; }
 
 .video-wrap{
   position:absolute; right:20px; top:20px; width:1420px; height:799px;
@@ -197,7 +197,7 @@ video{ width:100%; height:100%; background:#134380; object-fit:cover; }
 }
 
 .sch-when{ min-width:0; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:4px; }
-.sch-time{ font-family:var(--num); font-size:calc(42px * var(--k)); color:var(--sow-blade); line-height:1; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.sch-time{ font-family:var(--num); font-weight:700; font-size:calc(42px * var(--k)); color:var(--sow-blade); line-height:1; white-space:nowrap; font-variant-numeric:tabular-nums; }
 .sch-time.tba{ color:var(--sow-frost); opacity:.6; }
 .sch-label{
   max-width:100%; font-size:calc(22px * var(--k)); font-weight:600; color:var(--sow-frost); line-height:1.15;
@@ -227,9 +227,9 @@ video{ width:100%; height:100%; background:#134380; object-fit:cover; }
   flex:0 0 auto; width:calc(62px * var(--k)); height:calc(62px * var(--k)); border-radius:calc(8px * var(--k)); overflow:hidden;
 }
 .sch-logo img{ display:block; width:100%; height:100%; object-fit:contain; }
-.sch-mid{ min-width:calc(60px * var(--k)); text-align:center; font-family:var(--num); font-size:calc(28px * var(--k)); color:var(--sow-frost); }
+.sch-mid{ min-width:calc(60px * var(--k)); text-align:center; font-family:var(--num); font-weight:700; font-size:calc(28px * var(--k)); color:var(--sow-frost); }
 /* the result, compact: the numbers close together around a small dash */
-.sch-score{ min-width:calc(104px * var(--k)); display:flex; align-items:center; justify-content:center; gap:calc(10px * var(--k)); font-family:var(--num); font-size:calc(44px * var(--k)); line-height:1; color:var(--sow-blade); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.sch-score{ min-width:calc(104px * var(--k)); display:flex; align-items:center; justify-content:center; gap:calc(10px * var(--k)); font-family:var(--num); font-weight:700; font-size:calc(44px * var(--k)); line-height:1; color:var(--sow-blade); white-space:nowrap; font-variant-numeric:tabular-nums; }
 .sch-score .dash{ font-size:.6em; color:var(--sow-frost); opacity:.7; }
 
 /* === Scene transition animations === */
@@ -601,14 +601,23 @@ function formatMMSS(s){
   return `${m}:${sec}`;
 }
 
+// The countdown at its full size, a little smaller only when a long time (e.g. "120:00") would not fit the box.
+function fitTimer(el){
+  el.style.fontSize = "";
+  const room = el.parentElement.clientWidth - 40;
+  if (el.scrollWidth > room) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * room / el.scrollWidth).toFixed(1) + "px";
+}
+
 async function upTimer(){
   const sRaw = (await read(WAIT+"/timer_seconds.txt")).trim();
   const s = parseInt(sRaw, 10);
   const secs = isNaN(s) ? 0 : Math.max(0, s);
   const nextText = formatMMSS(secs);
   if (nextText !== lastTimerText) {
-    document.getElementById("timer").textContent = nextText;
+    const el = document.getElementById("timer");
+    el.textContent = nextText;
     lastTimerText = nextText;
+    fitTimer(el);
   }
 }
 

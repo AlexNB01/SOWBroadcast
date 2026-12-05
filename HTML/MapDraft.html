@@ -8,25 +8,24 @@
 <title>Map Draft</title>
 
 <!-- Tournament page style (SOWDraft Matches tab, .mc-card in sowdraft/public/styles.css): Suomi OW palette, each
-     team's half of the bar tinted with its colour and fading toward the middle, Russo One score in the middle. -->
+     team's half of the bar tinted with its colour and fading toward the middle, the score in the middle. -->
 <style>
-  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-Bold.ttf") format('truetype');font-weight:700}
-  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-ExtraBold.ttf") format('truetype');font-weight:800}
-  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-Regular.ttf") format('truetype');font-weight:400}
-  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-SemiBold.ttf") format('truetype');font-weight:600 800}
-  @font-face{font-family:'Russo One';src:url("fonts/RussoOne/RussoOne-Regular.ttf") format('truetype')}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Regular.ttf") format('truetype');font-weight:400}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Medium.ttf") format('truetype');font-weight:500}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-SemiBold.ttf") format('truetype');font-weight:600}
+  @font-face{font-family:'Rajdhani';src:url("fonts/Rajdhani/Rajdhani-Bold.ttf") format('truetype');font-weight:700 900}
 
   :root{
     --sow-night:#001445; --sow-shadow:#0f356b; --sow-blade:#23c5d7; --sow-frost:#a9b8cc;
-    --heading:'Saira Semi Condensed','Arial Narrow',Arial,sans-serif;
-    --body:'Inter',Arial,sans-serif;
-    --num:'Russo One','Saira Semi Condensed',Arial,sans-serif;
+    --heading:'Rajdhani',Arial,sans-serif;
+    --body:'Rajdhani',Arial,sans-serif;
+    --num:'Rajdhani',Arial,sans-serif;
     --t1:#27AAE1; --t2:#C80013;
     --sb-h:130px; --bb-h:120px;
   }
   html,body{
     margin:0; padding:0; width:1920px; height:1080px; overflow:hidden;
-    font-family:var(--body); color:#fff; background:var(--sow-night);
+    font-family:var(--body); font-weight:600; color:#fff; background:var(--sow-night);
     -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
   }
 
@@ -71,7 +70,7 @@
 
   /* center block (.mc-center): the score, level with the team names */
   .center-info{ position:relative; z-index:1; display:flex; align-items:center; justify-content:center; min-width:220px; }
-  .center-score{ display:flex; align-items:center; gap:18px; font-family:var(--num); font-size:76px; line-height:1; font-variant-numeric:tabular-nums; }
+  .center-score{ display:flex; align-items:center; gap:18px; font-family:var(--num); font-weight:700; font-size:76px; line-height:1; font-variant-numeric:tabular-nums; }
   .center-score .dash{ font-size:44px; color:var(--sow-frost); opacity:.6; }
 
   /* ==== MAIN SCENE ==== */
@@ -251,7 +250,7 @@ async function heroBodyUrl(name){
 async function fitTeamName(el, maxSize=64, minSize=30){
   if (document.fonts) {
     try {
-      await document.fonts.load(`800 ${maxSize}px "Saira Semi Condensed"`);
+      await document.fonts.load(`800 ${maxSize}px Rajdhani`);
       await document.fonts.ready;
     } catch {}
   }
