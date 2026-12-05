@@ -193,6 +193,8 @@ public static class TournamentMapper
                 .ToDictionary(g => g.Key, g => g.GroupBy(m => m.Round <= 0 ? 1 : m.Round).ToDictionary(r => r.Key, r => r.ToArray()));
             // Every place of an upper round, byes included: a round whose byes are left out keeps its matches in their places,
             // so the overlay draws them where they are and joins them to the match they really feed.
+            // A single elimination bracket (no winners/losers sides) names its rounds as the tournament page does: no "Upper".
+            var single = !inBracket.Any(m => m.Bracket is "winners" or "losers" or "grand_final");
             var places = inBracket
                 .Where(m => SideOf(m.Bracket) == "upper")
                 .GroupBy(m => m.Round <= 0 ? 1 : m.Round)
@@ -214,11 +216,11 @@ public static class TournamentMapper
                         Team2 = RefOf(m.Team2Id),
                         Score1 = m.Score1 ?? 0,
                         Score2 = m.Score2 ?? 0,
-                        Status = "",
+                        Status = m.Status,   // bracket.html marks a match in progress LIVE
                         ScheduledAt = m.ScheduledAt ?? 0,
                         Slot = slots > 0 ? m.MatchNumber : 0,
                     }).ToArray();
-                    rounds.Add(new BracketRound { Name = RoundName(side, roundNo, maxRound), Side = side, Slots = slots, Matches = matches });
+                    rounds.Add(new BracketRound { Name = RoundName(side, roundNo, maxRound, single), Side = side, Slots = slots, Matches = matches });
                 }
             }
         }
@@ -257,9 +259,18 @@ public static class TournamentMapper
         _ => "upper",
     };
 
-    private static string RoundName(string side, int round, int maxRound)
+    private static string RoundName(string side, int round, int maxRound, bool single)
     {
         if (side == "grand") return "Grand Final";
+        // Single elimination, as on the SOWDraft tournament page (bracketRoundName): the last round is the grand final.
+        if (single)
+            return (maxRound - round) switch
+            {
+                0 => "Grand Final",
+                1 => "Semifinals",
+                2 => "Quarterfinals",
+                _ => $"Round {round}",
+            };
         var prefix = side == "upper" ? "Upper " : side == "lower" ? "Lower " : "";
         return (maxRound - round) switch
         {

@@ -7,55 +7,82 @@
 <meta http-equiv="Expires" content="0"/>
 <title>Bracket</title>
 <style>
-  @font-face{font-family:'Rajdhani';src:url("../../HTML/fonts/Rajdhani/Rajdhani-Bold.ttf") format('TrueType');font-weight:bold}
-  @font-face{font-family:'Rajdhani';src:url("../../HTML/fonts/Rajdhani/Rajdhani-Regular.ttf") format('TrueType');font-weight:normal}
-  html,body{margin:0;padding:0;width:1920px;height:1080px;background:transparent;overflow:hidden;font-family:'Rajdhani',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:var(--text)}
+  /* Looks like the bracket on the SOWDraft tournament page (sowdraft/public/styles.css, .br-*): Suomi OW palette,
+     Saira headings, Inter names, Russo One scores, Huurre connector lines with rounded elbows. */
+  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-Bold.ttf") format('truetype');font-weight:700}
+  @font-face{font-family:'Saira Semi Condensed';src:url("fonts/Saira/SairaSemiCondensed-ExtraBold.ttf") format('truetype');font-weight:800}
+  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-Regular.ttf") format('truetype');font-weight:400}
+  @font-face{font-family:'Inter';src:url("fonts/Inter/Inter_18pt-SemiBold.ttf") format('truetype');font-weight:600 800}
+  @font-face{font-family:'Russo One';src:url("fonts/RussoOne/RussoOne-Regular.ttf") format('truetype')}
+  html,body{margin:0;padding:0;width:1920px;height:1080px;background:transparent;overflow:hidden;font-family:var(--body);color:#fff}
   :root{
-    --bg:#0f1114;
-    --panel:#16191f;
-    --line:rgba(255,1,1,0.08);
-    --accent:#55aaff;
-    --flash:rgba(255,255,255,0.25);
-    --text:#ffffff;
-    --primary:#ffffff;
-    --secondary:#111111;
-    --tertiary:#55aaff;
-    --quaternary:#16191f;
-    --round-gap:56px;
+    --sow-night:#001445;
+    --sow-shadow:#0f356b;
+    --sow-blade:#23c5d7;
+    --sow-frost:#a9b8cc;
+    --sow-live:#ff5a5a;
+    --heading:'Saira Semi Condensed','Arial Narrow',Arial,sans-serif;
+    --body:'Inter',Arial,sans-serif;
+    --num:'Russo One','Saira Semi Condensed',Arial,sans-serif;
+    --round-gap:64px;
     --row-height:64px;
   }
   .frame{box-sizing:border-box;padding:70px 80px;height:100%;display:flex;flex-direction:column;gap:18px;}
-  .header-text{background:var(--primary);border-left:10px solid var(--accent);border-radius:16px;padding:18px 26px;box-shadow:0 14px 32px rgba(0,0,0,0.35);display:flex;flex-direction:column;gap:4px;align-self:flex-end;}
-  .title{font-size:56px;font-weight:800;letter-spacing:1px;text-transform:uppercase;}
-  .stage{font-size:26px;font-weight:500;opacity:0.7;letter-spacing:0.5px;margin-top:-8px;}
+  .header-text{display:flex;flex-direction:column;gap:2px;}
+  .title{font-family:var(--heading);font-size:72px;line-height:1.05;font-weight:800;text-transform:uppercase;}
+  .stage{font-family:var(--heading);font-size:32px;font-weight:700;color:var(--sow-frost);}
+  .stage:empty{display:none;}
   .rounds-container{flex:1;position:relative;overflow:hidden;padding-top:48px;}
   .rounds-container.has-lower{padding-top:64px;}
   .rounds{display:grid;column-gap:var(--round-gap);row-gap:48px;align-items:start;position:relative;width:max-content;height:max-content;transform-origin:top left;}
   .rounds.bronze-only{row-gap:24px;}
   .rounds.bronze-only.bronze-eight{row-gap:12px;}
   .rounds.has-lower{grid-template-rows:auto auto;}
-  .round{width:280px;display:flex;flex-direction:column;gap:12px;position:relative;}
+  .round{width:300px;display:flex;flex-direction:column;gap:12px;position:relative;}
   .round.grand{align-self:center;}
   .rounds.has-lower .round.grand{grid-row:1 / span 2;align-self:center;}
-  .round-title{font-size:22px;line-height:1;text-transform:uppercase;letter-spacing:1px;padding:5px 14px;border-left:6px solid var(--accent);background:var(--primary);border-radius:12px;box-shadow:0 10px 22px rgba(0,0,0,0.25);position:absolute;left:0;top:var(--title-offset, 0);transform:translateY(calc(-100% - 8px));}
+  /* .br-round-title */
+  .round-title{font-family:var(--heading);font-size:22px;line-height:1.1;font-weight:700;color:#fff;text-align:center;white-space:nowrap;position:absolute;left:0;right:0;top:var(--title-offset, 0);transform:translateY(calc(-100% - 12px));}
   .matches{position:relative;display:grid;grid-template-rows:repeat(var(--rows,1),var(--row-height));align-items:start;align-content:start;row-gap:0;}
-  .match{background:var(--primary);color:var(--secondary);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;transition:background 0.6s ease;border:1px solid var(--line);box-shadow:0 10px 22px rgba(0,0,0,0.2);position:relative;min-height:84px;z-index:1;}
+  /* .br-card: two team rows and a footer with the time (or LIVE) */
+  .match{position:relative;z-index:1;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;height:104px;border-radius:6px;background:var(--sow-shadow);}
+  .match.live{box-shadow:inset 0 0 0 2px var(--sow-live);}
+  .match.flash{animation:flashCard 1.2s ease;}
   /* Drawn post-layout from each match's real measured position (see drawConnectors)
      instead of guessed from the CSS grid math, so segments always meet exactly. */
-  .connectors{position:absolute;inset:0;pointer-events:none;}
-  .conn-line{position:absolute;background:var(--accent);}
-  .meta{display:flex;justify-content:space-between;font-size:16px;opacity:0.7;letter-spacing:0.5px;}
-  .team{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700;}
-  .team.winner{color:var(--accent);}
-  .team.loser{opacity:0.55;}
-  .team .logo{width:32px;height:32px;background-size:contain;background-position:center;background-repeat:no-repeat;border-radius:8px;background-color:rgba(0,0,0,0.08);}
-  .team .logo.has-logo{background-color:transparent;}
-  .score{margin-left:auto;font-size:22px;font-weight:800;min-width:24px;text-align:center;}
+  .connectors{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;}
+  .connectors path{fill:none;stroke:var(--sow-frost);stroke-width:3;}
+  .team{position:relative;display:flex;align-items:center;gap:var(--gap, 14px);height:40px;flex-shrink:0;padding:0 var(--pad-r, 18px) 0 var(--pad-l, 14px);border-bottom:1px solid rgba(0,0,0,0.25);font-size:21px;}
+  /* Winner's row tinted with its team colour, with a Teräsyaani bar on the left */
+  .team.winner{background:linear-gradient(90deg, hsl(var(--tc-hue) 60% 40% / 0.45), transparent 75%);}
+  .team.winner::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sow-blade);}
+  .team.loser{opacity:0.5;}
+  .logo{width:28px;height:28px;flex-shrink:0;object-fit:contain;border-radius:6px;}
+  .logo.initials{display:flex;align-items:center;justify-content:center;border-radius:50%;font-weight:800;font-size:13px;letter-spacing:0.02em;color:#fff;
+    background:linear-gradient(135deg, hsl(var(--tc-hue, 205) 65% 40%), hsl(calc(var(--tc-hue, 205) + 40) 60% 22%));}
+  .logo.initials.long{font-size:9px;letter-spacing:0;}
+  .logo.tbd{background:rgba(255,255,255,0.1);color:var(--sow-frost);}
+  .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
+  .tbd-name{color:var(--sow-frost);}
+  /* A long name is fitted by setting its card a little tighter (see fitNames): smaller gaps, a smaller name, the condensed font */
+  .match.tight1{--gap:10px;--pad-l:10px;--pad-r:12px;}
+  .match.tight2{--gap:9px;--pad-l:9px;--pad-r:11px;}
+  .match.tight2 .name{font-size:19.5px;}
+  .match.tight3{--gap:8px;--pad-l:8px;--pad-r:10px;}
+  .match.tight3 .name, .match.tight4 .name{font-family:var(--heading);font-weight:700;font-size:21px;}
+  .match.tight4{--gap:7px;--pad-l:8px;--pad-r:10px;}
+  .match.tight4 .name{font-size:19px;}
+  .match.tight3 .winner .name, .match.tight4 .winner .name{font-weight:800;}
+  .winner .name{font-weight:800;color:#fff;}
+  .score{font-family:var(--num);font-size:24px;font-variant-numeric:tabular-nums;min-width:20px;text-align:right;}
+  .winner .score{color:var(--sow-blade);}
   .score.flash{animation:flashScore 1.2s ease;}
-  .status{font-size:16px;text-transform:uppercase;letter-spacing:1px;opacity:0.6;}
-  @keyframes flashScore{
-    0%{color:#fff;}50%{color:var(--accent);}100%{color:#fff;}
-  }
+  .foot{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;color:var(--sow-frost);background:rgba(0,0,0,0.18);}
+  .live .foot{color:var(--sow-live);font-weight:800;letter-spacing:0.08em;}
+  .live-dot{width:10px;height:10px;border-radius:50%;background:var(--sow-live);animation:pulse 1.4s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+  @keyframes flashScore{0%{color:#fff;}50%{color:var(--sow-blade);}100%{color:inherit;}}
+  @keyframes flashCard{0%{background:#1e5a8f;}100%{background:var(--sow-shadow);}}
 
 /* === Scene transition animations === */
 .frame {
@@ -80,56 +107,43 @@ body.leaving       .frame { transform: translateY(32px); opacity: 0; }
 <script>
   const ROOT = "..";
   const SB = `${ROOT}/Scoreboard`;
-  const GENERAL = `${SB}/General`;
   const BRACKET_JSON = `${SB}/Bracket/bracket.json`;
   let previous = null;
 
-  function read(p){ return SOW.read(p); }
-  const hex = (s,f)=>/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test((s||"").trim())?(s||"").trim():(f||"#000");
-  function hexToRgb(value){
-    const clean = (value || "").replace("#", "");
-    if(clean.length === 3){
-      return [
-        parseInt(clean[0] + clean[0], 16),
-        parseInt(clean[1] + clean[1], 16),
-        parseInt(clean[2] + clean[2], 16)
-      ];
-    }
-    if(clean.length === 6){
-      return [
-        parseInt(clean.slice(0, 2), 16),
-        parseInt(clean.slice(2, 4), 16),
-        parseInt(clean.slice(4, 6), 16)
-      ];
-    }
-    return null;
+  // Same colour pick as the tournament page (teamHue in sowdraft/public/tournament.js): the winner's row and the circle
+  // of a team without a logo get the same colour here as there.
+  const TEAM_HUES = [205, 255, 285, 320, 350, 15, 35, 165, 185, 230];
+  function teamHue(name){
+    let h = 2166136261;
+    for(const c of name || ""){ h ^= c.codePointAt(0); h = Math.imul(h, 16777619); }
+    return TEAM_HUES[(h >>> 0) % TEAM_HUES.length];
   }
-  function rgbaFromHex(value, alpha, fallback){
-    const rgb = hexToRgb(value);
-    if(!rgb) return fallback;
-    return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`;
+  function teamInitials(name, abbr){
+    if((abbr || "").trim()) return abbr.trim().toUpperCase();
+    const words = (name || "?").replace(/[^\p{L}\p{N}\s]/gu, " ").trim().split(/\s+/).filter(Boolean);
+    return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] || "?").slice(0, 2)).toUpperCase();
   }
-  async function applyColors(){
-    const kv = {};
-    (await read(`${GENERAL}/colors.txt`)).split(/\r?\n/).forEach(line=>{
-      const m = line.match(/^\s*([^=#]+)\s*=\s*(.+?)\s*$/);
-      if(m) kv[m[1].trim().toLowerCase()] = m[2].trim();
-    });
-    const primary = hex(kv.primary, "#ffffff");
-    const secondary = hex(kv.secondary, "#111111");
-    const tertiary = hex(kv.tertiary, "#55aaff");
-    const quaternary = hex(kv.quaternary, "#16191f");
-    const root = document.documentElement;
-    root.style.setProperty("--primary", primary);
-    root.style.setProperty("--secondary", secondary);
-    root.style.setProperty("--tertiary", tertiary);
-    root.style.setProperty("--quaternary", quaternary);
-    root.style.setProperty("--bg", primary);
-    root.style.setProperty("--panel", quaternary);
-    root.style.setProperty("--text", secondary);
-    root.style.setProperty("--accent", tertiary);
-    root.style.setProperty("--line", rgbaFromHex(secondary, 0.35, "rgba(255,255,255,0.12)"));
-    root.style.setProperty("--flash", rgbaFromHex(secondary, 0.35, "rgba(255,255,255,0.3)"));
+  // The logo, the team's letters when it has none (or the file does not load), "?" for a place still open
+  function teamMark(team, logoSrc){
+    const initials = ()=>{
+      const el = document.createElement("div");
+      if(!team.name && !team.abbr){
+        el.className = "logo initials tbd";
+        el.textContent = "?";
+        return el;
+      }
+      const text = teamInitials(team.name, team.abbr);
+      el.className = "logo initials" + (text.length > 3 ? " long" : "");
+      el.textContent = text;
+      return el;
+    };
+    if(!logoSrc) return initials();
+    const img = document.createElement("img");
+    img.className = "logo";
+    img.alt = "";
+    img.src = logoSrc;
+    img.onerror = ()=> img.replaceWith(initials());
+    return img;
   }
 
   function getTeamValue(team, match, keys){
@@ -219,6 +233,51 @@ body.leaving       .frame { transform: translateY(32px); opacity: 0; }
     return [formatBoLabel(match.bo_label), formatMatchTime(match.scheduled_at)].filter(Boolean).join(" · ");
   }
 
+  function isLive(match){
+    return /^(in_progress|live)$/i.test(String(match.status || "").trim());
+  }
+
+  // One match card: two team rows (logo, name, score) and a footer with the format and time, or LIVE.
+  function buildMatch(match, prev, changed){
+    const matchEl = document.createElement("div");
+    matchEl.className = "match" + (changed ? " flash" : "") + (isLive(match) ? " live" : "");
+
+    const rows = [1, 2].map(slot=>{
+      const team = getTeam(match, slot);
+      const prevTeam = prev ? getTeam(prev, slot) : null;
+      const row = document.createElement("div");
+      row.className = "team";
+      row.style.setProperty("--tc-hue", teamHue(team.name || team.abbr || "TBD"));
+      row.appendChild(teamMark(team, logoUrlWithCache(team.logo || "", prevTeam?.logo || "")));
+      const name = document.createElement("div");
+      name.className = "name" + (team.name || team.abbr ? "" : " tbd-name");
+      name.textContent = team.name || team.abbr || "TBD";
+      row.appendChild(name);
+      const score = document.createElement("div");
+      score.className = "score";
+      score.textContent = formatScore(match, slot);
+      if(prev && getScore(prev, slot) !== getScore(match, slot)) score.classList.add("flash");
+      row.appendChild(score);
+      matchEl.appendChild(row);
+      return row;
+    });
+    // A match still being played has no winner yet, only a score (as on the tournament page)
+    if(!isLive(match)) markWinner(rows[0], rows[1], getScore(match, 1), getScore(match, 2));
+
+    const foot = document.createElement("div");
+    foot.className = "foot";
+    if(isLive(match)){
+      const dot = document.createElement("span");
+      dot.className = "live-dot";
+      foot.appendChild(dot);
+      foot.appendChild(document.createTextNode("LIVE"));
+    }else{
+      foot.textContent = formatMatchMeta(match);
+    }
+    matchEl.appendChild(foot);
+    return matchEl;
+  }
+
   // Ties (including 0-0 for a match that hasn't been played yet) mark neither
   // side, so only a match with an actual score difference gets highlighted.
   function markWinner(team1El, team2El, score1, score2){
@@ -236,24 +295,22 @@ body.leaving       .frame { transform: translateY(32px); opacity: 0; }
   // edge) between two match cards, from their real measured positions - never
   // from guessed CSS grid math, so the segments always meet exactly instead of
   // leaving gaps at the joins.
+  // The corners turn with a small curve, as on the tournament page.
   function addElbowConnector(layer, x1, y1, x2, y2){
-    const thickness = 4;
-    const half = thickness / 2;
     const midX = (x1 + x2) / 2;
-    const line = (left, top, width, height)=>{
-      const el = document.createElement("div");
-      el.className = "conn-line";
-      el.style.left = `${left}px`;
-      el.style.top = `${top}px`;
-      el.style.width = `${width}px`;
-      el.style.height = `${height}px`;
-      layer.appendChild(el);
-    };
-    line(Math.min(x1, midX), y1 - half, Math.abs(midX - x1), thickness);
-    if(Math.abs(y2 - y1) > 0.5){
-      line(midX - half, Math.min(y1, y2), thickness, Math.abs(y2 - y1));
+    const dy = y2 - y1;
+    let d;
+    if(Math.abs(dy) < 0.5){
+      d = `M${x1} ${y1} H${x2}`;
+    }else{
+      const dir = Math.sign(dy);
+      const r = Math.min(10, Math.abs(dy) / 2, Math.abs(midX - x1));
+      d = `M${x1} ${y1} H${midX - r} Q${midX} ${y1} ${midX} ${y1 + dir * r}`
+        + ` V${y2 - dir * r} Q${midX} ${y2} ${midX + r} ${y2} H${x2}`;
     }
-    line(Math.min(midX, x2), y2 - half, Math.abs(x2 - midX), thickness);
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", d);
+    layer.appendChild(path);
   }
 
   // roundsMatchEls: array of rounds (in order), each an array of that round's
@@ -267,8 +324,11 @@ body.leaving       .frame { transform: translateY(32px); opacity: 0; }
     const prevTransform = roundsWrap.style.transform;
     roundsWrap.style.transform = "none";
 
-    const layer = document.createElement("div");
-    layer.className = "connectors";
+    const layer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    layer.setAttribute("class", "connectors");
+    layer.setAttribute("aria-hidden", "true");
+    layer.setAttribute("width", String(Math.max(1, roundsWrap.scrollWidth)));
+    layer.setAttribute("height", String(Math.max(1, roundsWrap.scrollHeight)));
     roundsWrap.insertBefore(layer, roundsWrap.firstChild);
 
     const origin = roundsWrap.getBoundingClientRect();
@@ -347,11 +407,13 @@ body.leaving       .frame { transform: translateY(32px); opacity: 0; }
     const contentWidth = roundsWrap.scrollWidth;
     const contentHeight = roundsWrap.scrollHeight;
     const availableWidth = container.clientWidth;
-    const availableHeight = container.clientHeight;
-    if(!contentWidth || !contentHeight || !availableWidth || !availableHeight) return;
+    // The top padding is the room for the round titles above the first matches, so it is not room for the bracket itself.
+    const paddingTop = parseFloat(getComputedStyle(container).paddingTop) || 0;
+    const availableHeight = container.clientHeight - paddingTop;
+    if(!contentWidth || !contentHeight || !availableWidth || availableHeight <= 0) return;
     const scale = Math.min(availableWidth / contentWidth, availableHeight / contentHeight);
     const hasLower = roundsWrap.classList.contains("has-lower");
-    const minScale = hasLower ? 0.7 : 0.65;
+    const minScale = hasLower ? 0.5 : 0.65;
     // A small bracket (two or three rounds) grows to fill the free space instead of sitting small in the middle of it.
     const clamped = Math.max(minScale, Math.min(scale, 2.5));
     const scaledWidth = contentWidth * clamped;
@@ -373,11 +435,11 @@ body.leaving       .frame { transform: translateY(32px); opacity: 0; }
       const top = el.getBoundingClientRect().top;
       if(top < minTitleTop) minTitleTop = top;
     });
-    const topOvershoot = Math.max(0, wrapTop - minTitleTop);
+    // Only what the top padding does not already hold
+    const topOvershoot = Math.max(0, wrapTop - minTitleTop - paddingTop);
 
     // What is left of the height is shared above and below, so a bracket that is limited by its width does not hug the top.
-    const paddingTop = parseFloat(getComputedStyle(container).paddingTop) || 0;
-    const freeHeight = availableHeight - paddingTop - contentHeight * clamped - topOvershoot;
+    const freeHeight = availableHeight - contentHeight * clamped - topOvershoot;
     const offsetY = Math.max(0, freeHeight / 2);
 
     roundsWrap.style.transform = `translate(${offsetX}px, ${topOvershoot + offsetY}px) scale(${clamped})`;
@@ -463,71 +525,13 @@ body.leaving       .frame { transform: translateY(32px); opacity: 0; }
           const key = matchKey(match, idx);
           const prev = prevMatches.get(key);
           const changed = prev && JSON.stringify(prev) !== JSON.stringify(match);
-          const team1Data = getTeam(match, 1);
-          const team2Data = getTeam(match, 2);
-          const prevTeam1 = prev ? getTeam(prev, 1) : null;
-          const prevTeam2 = prev ? getTeam(prev, 2) : null;
-
-          const matchEl = document.createElement("div");
-          matchEl.className = "match" + (changed ? " flash" : "");
+          const matchEl = buildMatch(match, prev, changed);
           const place = Number(match.slot) > 0 ? Number(match.slot) - 1 : idx;
           if(Number(match.slot) > 0) matchEl.dataset.slot = String(match.slot);
           const computedRow = Math.round(block / 2 + place * block);
           const maxStart = Math.max(1, totalRows - 1);
           matchEl.style.gridRow = `${Math.min(maxStart, computedRow)} / span 2`;
           roundMatchEls.push(matchEl);
-
-          const meta = document.createElement("div");
-          meta.className = "meta";
-          const bo = document.createElement("div");
-          bo.textContent = formatMatchMeta(match);
-          const status = document.createElement("div");
-          status.className = "status";
-          status.textContent = match.status || "";
-          meta.appendChild(bo);
-          meta.appendChild(status);
-          matchEl.appendChild(meta);
-
-          const team1 = document.createElement("div");
-          team1.className = "team";
-          const t1logo = document.createElement("div");
-          t1logo.className = "logo";
-          const t1logoPath = logoUrlWithCache(team1Data.logo || "", prevTeam1?.logo || "");
-          if(t1logoPath){
-            t1logo.style.backgroundImage = `url('${t1logoPath}')`;
-            t1logo.classList.add("has-logo");
-          }
-          const t1name = document.createElement("div");
-          t1name.textContent = team1Data.abbr || team1Data.name || "TBD";
-          const t1score = document.createElement("div");
-          t1score.className = "score";
-          t1score.textContent = formatScore(match, 1);
-          if(prev && getScore(prev, 1) !== getScore(match, 1)) t1score.classList.add("flash");
-          team1.appendChild(t1logo);
-          team1.appendChild(t1name);
-          team1.appendChild(t1score);
-          matchEl.appendChild(team1);
-
-          const team2 = document.createElement("div");
-          team2.className = "team";
-          const t2logo = document.createElement("div");
-          t2logo.className = "logo";
-          const t2logoPath = logoUrlWithCache(team2Data.logo || "", prevTeam2?.logo || "");
-          if(t2logoPath){
-            t2logo.style.backgroundImage = `url('${t2logoPath}')`;
-            t2logo.classList.add("has-logo");
-          }
-          const t2name = document.createElement("div");
-          t2name.textContent = team2Data.abbr || team2Data.name || "TBD";
-          const t2score = document.createElement("div");
-          t2score.className = "score";
-          t2score.textContent = formatScore(match, 2);
-          if(prev && getScore(prev, 2) !== getScore(match, 2)) t2score.classList.add("flash");
-          team2.appendChild(t2logo);
-          team2.appendChild(t2name);
-          team2.appendChild(t2score);
-          matchEl.appendChild(team2);
-          markWinner(team1, team2, getScore(match, 1), getScore(match, 2));
 
           matchesWrap.appendChild(matchEl);
         });
@@ -588,66 +592,8 @@ body.leaving       .frame { transform: translateY(32px); opacity: 0; }
         const key = matchKey(match, idx);
         const prev = prevMatches.get(key);
         const changed = prev && JSON.stringify(prev) !== JSON.stringify(match);
-        const team1Data = getTeam(match, 1);
-        const team2Data = getTeam(match, 2);
-        const prevTeam1 = prev ? getTeam(prev, 1) : null;
-        const prevTeam2 = prev ? getTeam(prev, 2) : null;
-
-        const matchEl = document.createElement("div");
-        matchEl.className = "match" + (changed ? " flash" : "");
+        const matchEl = buildMatch(match, prev, changed);
         matchEl.style.gridRow = "1 / span 2";
-
-        const meta = document.createElement("div");
-        meta.className = "meta";
-        const bo = document.createElement("div");
-        bo.textContent = formatMatchMeta(match);
-        const status = document.createElement("div");
-        status.className = "status";
-        status.textContent = match.status || "";
-        meta.appendChild(bo);
-        meta.appendChild(status);
-        matchEl.appendChild(meta);
-
-        const team1 = document.createElement("div");
-        team1.className = "team";
-        const t1logo = document.createElement("div");
-        t1logo.className = "logo";
-        const t1logoPath = logoUrlWithCache(team1Data.logo || "", prevTeam1?.logo || "");
-        if(t1logoPath){
-          t1logo.style.backgroundImage = `url('${t1logoPath}')`;
-          t1logo.classList.add("has-logo");
-        }
-        const t1name = document.createElement("div");
-        t1name.textContent = team1Data.abbr || team1Data.name || "TBD";
-        const t1score = document.createElement("div");
-        t1score.className = "score";
-        t1score.textContent = formatScore(match, 1);
-        if(prev && getScore(prev, 1) !== getScore(match, 1)) t1score.classList.add("flash");
-        team1.appendChild(t1logo);
-        team1.appendChild(t1name);
-        team1.appendChild(t1score);
-        matchEl.appendChild(team1);
-
-        const team2 = document.createElement("div");
-        team2.className = "team";
-        const t2logo = document.createElement("div");
-        t2logo.className = "logo";
-        const t2logoPath = logoUrlWithCache(team2Data.logo || "", prevTeam2?.logo || "");
-        if(t2logoPath){
-          t2logo.style.backgroundImage = `url('${t2logoPath}')`;
-          t2logo.classList.add("has-logo");
-        }
-        const t2name = document.createElement("div");
-        t2name.textContent = team2Data.abbr || team2Data.name || "TBD";
-        const t2score = document.createElement("div");
-        t2score.className = "score";
-        t2score.textContent = formatScore(match, 2);
-        if(prev && getScore(prev, 2) !== getScore(match, 2)) t2score.classList.add("flash");
-        team2.appendChild(t2logo);
-        team2.appendChild(t2name);
-        team2.appendChild(t2score);
-        matchEl.appendChild(team2);
-        markWinner(team1, team2, getScore(match, 1), getScore(match, 2));
         grandMatchEls.push(matchEl);
 
         matchesWrap.appendChild(matchEl);
@@ -657,6 +603,16 @@ body.leaving       .frame { transform: translateY(32px); opacity: 0; }
       roundsWrap.appendChild(grandEl);
     }
 
+    // A name cut short in a card: that card is set tighter step by step until both names fit; past the last step a name ends in "…".
+    roundsWrap.querySelectorAll(".match").forEach(card=>{
+      const names = [...card.querySelectorAll(".name")];
+      const cut = ()=> names.some(el => el.scrollWidth > el.clientWidth + 1);
+      for(let step = 1; step <= 4 && cut(); step++){
+        card.classList.remove(`tight${step - 1}`);
+        card.classList.add(`tight${step}`);
+      }
+    });
+
     drawConnectors(roundsWrap, upperMatchEls, lowerMatchEls, grandMatchEls);
 
     previous = data;
@@ -665,7 +621,6 @@ body.leaving       .frame { transform: translateY(32px); opacity: 0; }
 
   async function load(){
     try{
-      await applyColors();
       const data = await SOW.readJSON(BRACKET_JSON);
       render(data);
     }catch(e){
@@ -680,7 +635,6 @@ body.leaving       .frame { transform: translateY(32px); opacity: 0; }
         try{
           const d=JSON.parse(ev.data||"{}"); const ch=Array.isArray(d.changed)?d.changed:[];
           if(ch.some(k=>k==="bracket")) await load();
-          if(ch.some(k=>k==="general.colors")) await applyColors();
         }catch{}
       };
     }catch{}
@@ -689,6 +643,8 @@ body.leaving       .frame { transform: translateY(32px); opacity: 0; }
   load();
   startSSE();
   window.addEventListener("resize", fitRounds);
+  // Draw again once the fonts are in: the card sizes and the fit are measured from the text.
+  document.fonts.ready.then(()=>{ if(previous) render(previous); });
 
 function getStingerStartMs(){
   const qs=new URLSearchParams(location.search);
