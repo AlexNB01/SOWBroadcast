@@ -377,6 +377,13 @@
       "image": "Heroes/doctorine.png",
       "role": "Support",
       "body_image": "HeroesBody/Doctorine.png"
+    },
+    {
+      "name": "Hudson",
+      "slug": "hudson",
+      "image": "Heroes/hudson.png",
+      "role": "Damage",
+      "body_image": "HeroesBody/Hudson.png"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 1,
-  "updated": "2026-10-16",
+  "revision": 2,
+  "updated": "2026-12-10",
   "heroes": [
     {
       "name": "Ana",
@@ -405,6 +405,13 @@
       "role": "Support",
       "image": "Heroes/doctorine.png",
       "body_image": "HeroesBody/Doctorine.png"
+    },
+    {
+      "name": "Hudson",
+      "slug": "hudson",
+      "role": "Damage",
+      "image": "Heroes/hudson.png",
+      "body_image": "HeroesBody/Hudson.png"
     }
   ],
   "maps": [

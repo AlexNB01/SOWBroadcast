@@ -72,7 +72,7 @@ public sealed class AssetManifestTests
         var scoreboard = Path.Combine(root, "Scoreboard");
         var manifest = AssetManifest.Parse(File.ReadAllText(Path.Combine(scoreboard, "manifest.json")));
 
-        Assert.Equal(54, manifest.Of(AssetCategory.Heroes).Count);
+        Assert.Equal(55, manifest.Of(AssetCategory.Heroes).Count);
         Assert.Equal(31, manifest.Of(AssetCategory.Maps).Count);
         Assert.Equal(5, manifest.Of(AssetCategory.Modes).Count);
         foreach (var entry in manifest.Of(AssetCategory.Heroes))
